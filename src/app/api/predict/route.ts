@@ -129,6 +129,7 @@ export const POST = async (request: NextRequest) => {
   const readable = new ReadableStream({
     async start(controller) {
       const enc = new TextEncoder();
+      let finalFullText = '';
       try {
         // ── Placeholder: keeps the Netlify gateway alive ──
         // IMPORTANT: Do NOT start with `[` or `{` — stripMarkdownFences()
@@ -344,7 +345,6 @@ Output ONLY the JSON object. No text before or after.`;
         }
 
         // ── Stream AI chunks to client ──
-        let finalFullText = '';
         let finalTokenCount = 0;
         const collectedLogprobs: number[] = [];
         let hasValidData = false;
