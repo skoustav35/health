@@ -140,6 +140,8 @@ export function ClinicIntake() {
   });
   const [prescriptionFiles, setPrescriptionFiles] = useState<PrescriptionUpload[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -340,14 +342,21 @@ export function ClinicIntake() {
         },
       };
 
-      setActiveReport(initialReport);
-      setClinicSubTab('results');
+      setIsSubmitting(false);
+      setIsAnalyzing(true);
+      setAnalysisProgress('Initializing AI clinical analysis...');
 
       const { consumeStructuredStream } = await import('@/lib/stream-utils');
+
+      let hasReceivedData = false;
 
       const finalClinicData = await consumeStructuredStream<UnifiedReportDocument['clinicData']>(
         response,
         (partialData) => {
+          if (!hasReceivedData) {
+            hasReceivedData = true;
+            setAnalysisProgress('Streaming clinical data...');
+          }
           setActiveReport({
             ...initialReport,
             clinicData: partialData as UnifiedReportDocument['clinicData'],
@@ -355,11 +364,16 @@ export function ClinicIntake() {
         }
       );
 
-      setActiveReport({
+      const completedReport = {
         ...initialReport,
         clinicData: finalClinicData,
-      });
+      };
+
+      setActiveReport(completedReport);
+      setIsAnalyzing(false);
+      setClinicSubTab('results');
     } catch (err) {
+      setIsAnalyzing(false);
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
     } finally {
       setIsSubmitting(false);
@@ -401,6 +415,32 @@ export function ClinicIntake() {
               >
                 Switch to Billing -&gt;
               </motion.button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isAnalyzing && (
+          <motion.div
+            className="absolute inset-0 z-30 flex items-center justify-center rounded-2xl bg-black/80 backdrop-blur-md"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="max-w-sm rounded-2xl border border-cyan-500/20 bg-white/[0.03] p-8 text-center backdrop-blur-xl"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            >
+              <motion.div
+                className="mx-auto mb-4 h-12 w-12 rounded-full border-2 border-cyan-500/30 border-t-cyan-400"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+              />
+              <h3 className="mb-2 text-lg font-bold text-cyan-300">Analyzing Patient Data</h3>
+              <p className="text-sm text-white/50">{analysisProgress || 'Processing your clinical consultation...'}</p>
             </motion.div>
           </motion.div>
         )}

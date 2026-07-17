@@ -15,7 +15,8 @@ export function stripMarkdownFences(text: string): string {
 
 export async function consumeStructuredStream<T>(
   response: Response,
-  onProgress: (partialData: Partial<T> & { _intercept?: boolean }) => void
+  onProgress: (partialData: Partial<T> & { _intercept?: boolean }) => void,
+  timeoutMs: number = 90_000
 ): Promise<T> {
   type StreamPayload = Partial<T> & { _intercept?: boolean };
   const reader = response.body?.getReader();
@@ -25,8 +26,21 @@ export async function consumeStructuredStream<T>(
   let buffer = '';
   let interceptedData: StreamPayload | null = null;
 
+  const deadline = Date.now() + timeoutMs;
+
   while (true) {
-    const { done, value } = await reader.read();
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      reader.cancel();
+      throw new Error('AI response timed out. The analysis took too long — please try again.');
+    }
+
+    const readPromise = reader.read();
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('AI response timed out. The analysis took too long — please try again.')), remaining)
+    );
+
+    const { done, value } = await Promise.race([readPromise, timeoutPromise]);
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
