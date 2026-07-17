@@ -244,7 +244,7 @@ export function ClinicResults() {
                 </span>
               </div>
               <p className="text-base font-bold text-white/90 mb-2">
-                {clinicalAssessment.suspectedPrimaryEtiology}
+                {clinicalAssessment?.suspectedPrimaryEtiology ?? 'N/A'}
               </p>
               
               {icd10Codes && icd10Codes.length > 0 && (
@@ -259,10 +259,10 @@ export function ClinicResults() {
               )}
 
               <p className="text-sm text-white/50 leading-relaxed">
-                {clinicalAssessment.summary}
+                {clinicalAssessment?.summary ?? ''}
               </p>
             </div>
-            <ConfidenceRing score={clinicalAssessment.globalConfidenceScore} />
+            <ConfidenceRing score={clinicalAssessment?.globalConfidenceScore ?? 0} />
           </div>
 
           {/* Medication Rows */}

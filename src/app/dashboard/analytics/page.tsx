@@ -61,12 +61,31 @@ export default function AnalyticsDashboard() {
         return;
       }
       
+      let reports: Partial<UnifiedReportDocument>[] = [];
+
       try {
-        const q = query(
-          collection(db, 'reports'),
-          where('clinicId', '==', dbUser.clinicId)
-        );
-        const snapshot = await getDocs(q);
+        // Try Firestore client SDK first
+        try {
+          const q = query(
+            collection(db, 'reports'),
+            where('clinicId', '==', dbUser.clinicId)
+          );
+          const snapshot = await getDocs(q);
+          snapshot.forEach(doc => {
+            reports.push(doc.data() as Partial<UnifiedReportDocument>);
+          });
+        } catch (fsError) {
+          // Fall back to Admin API if Firestore client SDK is blocked
+          console.warn('Firestore client blocked, falling back to API:', fsError);
+          const token = await user.getIdToken();
+          const res = await fetch(`/api/reports?clinicId=${dbUser.clinicId}&limit=100`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            reports = data.reports as Partial<UnifiedReportDocument>[];
+          }
+        }
         
         let total = 0;
         const dxCounts: Record<string, number> = {};
@@ -79,9 +98,8 @@ export default function AnalyticsDashboard() {
         let reportsThisMonth = 0;
         const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
         
-        snapshot.forEach(doc => {
+        for (const data of reports) {
           total++;
-          const data = doc.data() as Partial<UnifiedReportDocument>;
           const createdAt = getTimestampMillis(data.timestamp);
           if (createdAt && createdAt >= monthAgo) {
             reportsThisMonth++;
@@ -96,7 +114,7 @@ export default function AnalyticsDashboard() {
               confidenceSamples++;
             }
 
-            urgentFollowUps += data.diagnosticData.essentialNeededScans.filter(
+            urgentFollowUps += (data.diagnosticData.essentialNeededScans ?? []).filter(
               (scan) => scan.urgency === 'High',
             ).length;
           }
@@ -110,12 +128,12 @@ export default function AnalyticsDashboard() {
               confidenceSamples++;
             }
 
-            urgentFollowUps += data.clinicData.diagnosticRequirements.filter(
+            urgentFollowUps += (data.clinicData.diagnosticRequirements ?? []).filter(
               (requirement) => requirement.urgency === 'Immediate' || requirement.urgency === 'High',
             ).length;
-            totalReferrals += data.clinicData.specialistReferrals.length;
+            totalReferrals += (data.clinicData.specialistReferrals ?? []).length;
           }
-        });
+        }
 
         let topDx = 'None';
         let maxCount = 0;

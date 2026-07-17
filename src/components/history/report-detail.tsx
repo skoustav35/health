@@ -289,10 +289,10 @@ function ClinicVisitCard({ clinicData, index }: { clinicData: NonNullable<Unifie
   const [isFlipped, setIsFlipped] = useState(false);
   const { clinicalAssessment, therapeuticInterventions, diagnosticRequirements, specialistReferrals } = clinicData;
 
-  const scans = diagnosticRequirements.filter(r => r.type === 'Scan');
-  const tests = diagnosticRequirements.filter(r => r.type === 'Test');
+  const scans = (diagnosticRequirements ?? []).filter(r => r.type === 'Scan');
+  const tests = (diagnosticRequirements ?? []).filter(r => r.type === 'Test');
 
-  const globalConfPct = toPercent(clinicalAssessment.globalConfidenceScore);
+  const globalConfPct = toPercent(clinicalAssessment?.globalConfidenceScore);
 
   return (
     <motion.div
@@ -329,8 +329,8 @@ function ClinicVisitCard({ clinicData, index }: { clinicData: NonNullable<Unifie
               <h4 className="text-sm font-bold text-white/80 mb-2 flex items-center gap-2">
                 <span>👨‍⚕️</span> Clinical Assessment
               </h4>
-              <p className="text-sm text-cyan-400 font-semibold mb-1">{clinicalAssessment.suspectedPrimaryEtiology}</p>
-              <p className="text-xs text-white/60 leading-relaxed">{clinicalAssessment.summary}</p>
+              <p className="text-sm text-cyan-400 font-semibold mb-1">{clinicalAssessment?.suspectedPrimaryEtiology ?? 'N/A'}</p>
+              <p className="text-xs text-white/60 leading-relaxed">{clinicalAssessment?.summary ?? ''}</p>
             </div>
             <motion.div
               className="confidence-ring-glow shrink-0"
@@ -658,7 +658,7 @@ export function ReportDetail() {
     if (reportType === 'LAB_DIAGNOSTIC' && diagnosticData?.currentDiagnoses) {
       text = diagnosticData.currentDiagnoses.map(d => d.condition.toLowerCase()).join(' ');
     } else if (reportType === 'CLINIC_VISIT' && clinicData?.clinicalAssessment) {
-      text = `${clinicData.clinicalAssessment.suspectedPrimaryEtiology} ${clinicData.clinicalAssessment.summary}`.toLowerCase();
+      text = `${clinicData.clinicalAssessment?.suspectedPrimaryEtiology ?? ''} ${clinicData.clinicalAssessment?.summary ?? ''}`.toLowerCase();
     } else if (reportType === 'CLINICAL_CHAT' && chatData?.soapNote) {
       const soap = chatData.soapNote;
       text = `${soap.subjective} ${soap.objective} ${soap.assessment} ${soap.plan}`.toLowerCase();

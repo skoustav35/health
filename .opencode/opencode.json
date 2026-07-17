@@ -5,8 +5,10 @@
   ],
   "mcp": {
     "firebase": {
-      "command": "npx",
-      "args": [
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "npx",
         "-y",
         "firebase-tools@latest",
         "mcp",

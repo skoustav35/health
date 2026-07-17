@@ -33,7 +33,7 @@ export const ShareReport = ({ report }: Props) => {
       summaryText += `Primary Finding: ${topDx.condition} (${toPercent(topDx.probability)}% probability)\n`;
     }
   } else if (report.reportType === 'CLINIC_VISIT' && report.clinicData) {
-    summaryText += `Assessment: ${report.clinicData.clinicalAssessment.suspectedPrimaryEtiology}\n`;
+    summaryText += `Assessment: ${report.clinicData?.clinicalAssessment?.suspectedPrimaryEtiology ?? 'N/A'}\n`;
   }
   summaryText += `View full report: ${shareUrl}`;
 

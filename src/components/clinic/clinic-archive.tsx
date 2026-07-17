@@ -71,6 +71,8 @@ export function ClinicArchive() {
       orderBy('timestamp', 'desc')
     );
 
+    let fellBackToApi = false;
+
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
@@ -80,7 +82,24 @@ export function ClinicArchive() {
         setReports(docs);
         setLoading(false);
       },
-      () => setLoading(false)
+      async (error) => {
+        console.error('Firestore onSnapshot error, falling back to API:', error);
+        if (fellBackToApi) return;
+        fellBackToApi = true;
+        try {
+          const token = await user.getIdToken();
+          const res = await fetch('/api/reports?reportType=CLINIC_VISIT&limit=50', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setReports(data.reports as UnifiedReportDocument[]);
+          }
+        } catch (apiErr) {
+          console.error('API fallback also failed:', apiErr);
+        }
+        setLoading(false);
+      }
     );
 
     return unsubscribe;

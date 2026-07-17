@@ -86,13 +86,29 @@ export function ReportList() {
       orderBy('timestamp', 'desc')
     );
 
+    let fellBackToApi = false;
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const docs = snapshot.docs.map(doc => ({ ...doc.data() }) as UnifiedReportDocument);
 
       setReports(docs);
       setLoading(false);
-    }, (error) => {
-      console.error('Error fetching reports:', error);
+    }, async (error) => {
+      console.error('Firestore onSnapshot error, falling back to API:', error);
+      if (fellBackToApi) return;
+      fellBackToApi = true;
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch('/api/reports?limit=50', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setReports(data.reports as UnifiedReportDocument[]);
+        }
+      } catch (apiErr) {
+        console.error('API fallback also failed:', apiErr);
+      }
       setLoading(false);
     });
 
