@@ -1,0 +1,21 @@
+{
+  "scan_type": "sast",
+  "timestamp": "2026-07-16T21:31:01.935863",
+  "tool_version": "10.0.0",
+  "target": "E:\\health-main1\\health-main\\package.json",
+  "files_scanned": 0,
+  "anomalies": [],
+  "summary": {
+    "total": 0,
+    "by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    },
+    "by_category": {},
+    "by_cwe": {},
+    "risk_score": 0.0
+  }
+}

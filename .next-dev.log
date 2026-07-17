@@ -1,0 +1,39 @@
+
+> health@0.1.0 dev
+> next dev --port 3000
+
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.165.82.48:3000
+- Environments: .env.local
+✓ Ready in 861ms
+
+ GET /dashboard 200 in 1587ms (next.js: 811ms, application-code: 776ms)
+ GET / 200 in 599ms (next.js: 68ms, application-code: 532ms)
+ GET /dashboard 200 in 56ms (next.js: 4ms, application-code: 52ms)
+✓ Compiled in 7.9s
+ GET /dashboard 200 in 1146ms (next.js: 576ms, application-code: 570ms)
+ GET /dashboard 200 in 235ms (next.js: 12ms, application-code: 223ms)
+ GET /dashboard 200 in 173ms (next.js: 33ms, application-code: 140ms)
+ GET /dashboard 200 in 176ms (next.js: 8ms, application-code: 169ms)
+ GET /dashboard 200 in 205ms (next.js: 63ms, application-code: 143ms)
+ GET /dashboard 200 in 155ms (next.js: 43ms, application-code: 111ms)
+ GET /dashboard 200 in 89ms (next.js: 6ms, application-code: 83ms)
+ GET /dashboard 200 in 51ms (next.js: 8ms, application-code: 43ms)
+ GET /dashboard 200 in 1610ms (next.js: 1327ms, application-code: 282ms)
+ GET /dashboard 200 in 267ms (next.js: 91ms, application-code: 176ms)
+ GET /dashboard 200 in 140ms (next.js: 5ms, application-code: 134ms)
+ GET /dashboard 200 in 140ms (next.js: 31ms, application-code: 108ms)
+ GET /dashboard 200 in 140ms (next.js: 52ms, application-code: 88ms)
+ GET /dashboard 200 in 154ms (next.js: 5ms, application-code: 149ms)
+ GET /dashboard 200 in 129ms (next.js: 4ms, application-code: 125ms)
+ GET /dashboard 200 in 97ms (next.js: 8ms, application-code: 89ms)
+ GET /dashboard 200 in 70ms (next.js: 5ms, application-code: 65ms)
+ GET /dashboard 200 in 70ms (next.js: 27ms, application-code: 43ms)
+ GET /dashboard 200 in 585ms (next.js: 246ms, application-code: 339ms)
+ GET /dashboard 200 in 245ms (next.js: 10ms, application-code: 235ms)
+ GET /dashboard 200 in 140ms (next.js: 12ms, application-code: 129ms)
+ GET /dashboard 200 in 183ms (next.js: 5ms, application-code: 178ms)
+ GET /dashboard 200 in 133ms (next.js: 7ms, application-code: 126ms)
+ GET /dashboard 200 in 71ms (next.js: 8ms, application-code: 62ms)
+✓ Finished filesystem cache database compaction in 10.2s

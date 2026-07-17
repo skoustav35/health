@@ -1,0 +1,330 @@
+{
+  "scan_type": "sast",
+  "timestamp": "2026-07-16T10:43:22.860194",
+  "tool_version": "8.0.0",
+  "target": "E:\\health-main1\\health-main\\src",
+  "files_scanned": 138,
+  "anomalies": [
+    {
+      "rule_id": "JS-DEBUG-001",
+      "severity": "medium",
+      "cwe": "CWE-532",
+      "file": "E:\\health-main1\\health-main\\src\\app\\api\\billing\\webhook\\route.ts",
+      "line": 85,
+      "code_snippet": "lready applied):', err);\n      }\n\n      console.log(`Successfully credited ${add",
+      "recommendation": "Remove console.log of sensitive data. Use a logging framework with redaction.",
+      "description": "console.log with sensitive data",
+      "owasp_category": "A09:2021 - Security Logging and Monitoring Failures"
+    },
+    {
+      "rule_id": "JS-DEBUG-003",
+      "severity": "medium",
+      "cwe": "CWE-532",
+      "file": "E:\\health-main1\\health-main\\src\\app\\api\\billing\\webhook\\route.ts",
+      "line": 38,
+      "code_snippet": "on.payment_status !== 'paid') {\n        console.log(`Payment not completed for s",
+      "recommendation": "Remove console output of sensitive data in production.",
+      "description": "Console output may contain sensitive information",
+      "owasp_category": "A09:2021 - Security Logging and Monitoring Failures"
+    },
+    {
+      "rule_id": "JS-DEBUG-003",
+      "severity": "medium",
+      "cwe": "CWE-532",
+      "file": "E:\\health-main1\\health-main\\src\\app\\api\\billing\\webhook\\route.ts",
+      "line": 78,
+      "code_snippet": "ode?: number }).code === 6) {\n          console.log(`Webhook already processed f",
+      "recommendation": "Remove console output of sensitive data in production.",
+      "description": "Console output may contain sensitive information",
+      "owasp_category": "A09:2021 - Security Logging and Monitoring Failures"
+    },
+    {
+      "rule_id": "JS-DEBUG-003",
+      "severity": "medium",
+      "cwe": "CWE-532",
+      "file": "E:\\health-main1\\health-main\\src\\app\\api\\predict\\route.ts",
+      "line": 504,
+      "code_snippet": "Circuit Breaker Activated\n              console.warn(`[MediScan AI Core Security",
+      "recommendation": "Remove console output of sensitive data in production.",
+      "description": "Console output may contain sensitive information",
+      "owasp_category": "A09:2021 - Security Logging and Monitoring Failures"
+    },
+    {
+      "rule_id": "JS-REDIR-002",
+      "severity": "high",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\app\\dashboard\\clinic-admin\\page.tsx",
+      "line": 103,
+      "code_snippet": "e.json();\n      if (data.url) {\n        window.location.assign(data.url);",
+      "recommendation": "Validate URL before calling location.assign().",
+      "description": "location.assign() — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "JS-REDIR-002",
+      "severity": "high",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\billing\\subscription-plans.tsx",
+      "line": 161,
+      "code_snippet": "subscription checkout');\n      }\n\n      window.location.assign(data.url);\n    }",
+      "recommendation": "Validate URL before calling location.assign().",
+      "description": "location.assign() — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "JS-REDIR-005",
+      "severity": "medium",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\billing\\subscription-plans.tsx",
+      "line": 129,
+      "code_snippet": "authenticated: Boolean(user) });\n      window.open(buildPilotRequestMailto({ pl",
+      "recommendation": "Validate URL before calling window.open().",
+      "description": "window.open() with variable URL — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "JS-REDIR-002",
+      "severity": "high",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\billing\\topup-hub.tsx",
+      "line": 119,
+      "code_snippet": "}\n\n      if (data.url) {\n        window.location.assign(data.url);",
+      "recommendation": "Validate URL before calling location.assign().",
+      "description": "location.assign() — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "CFG-080",
+      "severity": "medium",
+      "cwe": "CWE-1021",
+      "file": "E:\\health-main1\\health-main\\src\\components\\chat\\chat-input-dock.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add X-Frame-Options: DENY header in after_request handler.",
+      "description": "Response setup found without X-Frame-Options header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-081",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "file": "E:\\health-main1\\health-main\\src\\components\\chat\\chat-input-dock.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add Content-Security-Policy header in after_request handler.",
+      "description": "Response setup found without Content-Security-Policy header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "JS-REDIR-002",
+      "severity": "high",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\clinic\\clinic-intake.tsx",
+      "line": 397,
+      "code_snippet": "\"button\"\n                onClick={() => window.location.assign('/dashboard?tab=b",
+      "recommendation": "Validate URL before calling location.assign().",
+      "description": "location.assign() — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "CFG-080",
+      "severity": "medium",
+      "cwe": "CWE-1021",
+      "file": "E:\\health-main1\\health-main\\src\\components\\clinic\\clinic-intake.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add X-Frame-Options: DENY header in after_request handler.",
+      "description": "Response setup found without X-Frame-Options header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-081",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "file": "E:\\health-main1\\health-main\\src\\components\\clinic\\clinic-intake.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add Content-Security-Policy header in after_request handler.",
+      "description": "Response setup found without Content-Security-Policy header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-080",
+      "severity": "medium",
+      "cwe": "CWE-1021",
+      "file": "E:\\health-main1\\health-main\\src\\components\\diagnostic\\clinical-entry.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add X-Frame-Options: DENY header in after_request handler.",
+      "description": "Response setup found without X-Frame-Options header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-081",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "file": "E:\\health-main1\\health-main\\src\\components\\diagnostic\\clinical-entry.tsx",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add Content-Security-Policy header in after_request handler.",
+      "description": "Response setup found without Content-Security-Policy header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "JS-REDIR-005",
+      "severity": "medium",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\diagnostic\\whatsapp-viral-loop.tsx",
+      "line": 73,
+      "code_snippet": "xt=${encodeURIComponent(pitch)}`;\n      window.open(whatsappUrl, '_blank');",
+      "recommendation": "Validate URL before calling window.open().",
+      "description": "window.open() with variable URL — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "JS-REDIR-002",
+      "severity": "high",
+      "cwe": "CWE-601",
+      "file": "E:\\health-main1\\health-main\\src\\components\\landing\\pricing-section.tsx",
+      "line": 199,
+      "code_snippet": "r || 'Checkout failed');\n      }\n\n      window.location.assign(data.url);\n    }",
+      "recommendation": "Validate URL before calling location.assign().",
+      "description": "location.assign() — open redirect risk",
+      "owasp_category": "A01:2021 - Broken Access Control"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 37,
+      "code_snippet": "Props) {\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: gradi",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 166,
+      "code_snippet": "lors]);\n\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: celeb",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 219,
+      "code_snippet": "Props) {\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: shimm",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 269,
+      "code_snippet": "Props) {\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: orbKe",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 311,
+      "code_snippet": "Props) {\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: pulse",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-XSS-006",
+      "severity": "high",
+      "cwe": "CWE-79",
+      "file": "E:\\health-main1\\health-main\\src\\components\\ui\\visual-enhancements.tsx",
+      "line": 355,
+      "code_snippet": "Props) {\n  return (\n    <>\n      <style dangerouslySetInnerHTML={{ __html: gradi",
+      "recommendation": "Avoid dangerouslySetInnerHTML with user input; use React safe rendering.",
+      "description": "React dangerouslySetInnerHTML — XSS risk",
+      "owasp_category": "A03:2021 - Injection"
+    },
+    {
+      "rule_id": "JS-DEBUG-001",
+      "severity": "medium",
+      "cwe": "CWE-532",
+      "file": "E:\\health-main1\\health-main\\src\\lib\\firebase.ts",
+      "line": 51,
+      "code_snippet": "cess.env.NODE_ENV !== 'production') {\n  console.warn(\n    '[MediScan] Firebase i",
+      "recommendation": "Remove console.log of sensitive data. Use a logging framework with redaction.",
+      "description": "console.log with sensitive data",
+      "owasp_category": "A09:2021 - Security Logging and Monitoring Failures"
+    },
+    {
+      "rule_id": "CFG-021",
+      "severity": "medium",
+      "cwe": "CWE-1021",
+      "file": "E:\\health-main1\\health-main\\src\\lib\\security-headers.ts",
+      "line": 12,
+      "code_snippet": "cking attacks\n    response.headers.set('X-Frame-Options', 'DENY');\n\n    // Enabl",
+      "recommendation": "No X-Frame-Options header. Add X-Frame-Options: DENY or SAMEORIGIN.",
+      "description": "Configuration flaw: CFG-021",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-022",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "file": "E:\\health-main1\\health-main\\src\\lib\\security-headers.ts",
+      "line": 9,
+      "code_snippet": "type sniffing\n    response.headers.set('X-Content-Type-Options', 'nosniff');",
+      "recommendation": "No X-Content-Type-Options header. Add X-Content-Type-Options: nosniff.",
+      "description": "Configuration flaw: CFG-022",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    },
+    {
+      "rule_id": "CFG-081",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "file": "E:\\health-main1\\health-main\\src\\lib\\security-headers.ts",
+      "line": 1,
+      "code_snippet": "Response headers setup found",
+      "recommendation": "Add Content-Security-Policy header in after_request handler.",
+      "description": "Response setup found without Content-Security-Policy header",
+      "owasp_category": "A05:2021 - Security Misconfiguration"
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "by_severity": {
+      "critical": 0,
+      "high": 11,
+      "medium": 16,
+      "low": 0,
+      "info": 0
+    },
+    "by_category": {
+      "A09:2021 - Security Logging and Monitoring Failures": 5,
+      "A01:2021 - Broken Access Control": 7,
+      "A05:2021 - Security Misconfiguration": 9,
+      "A03:2021 - Injection": 6
+    },
+    "by_cwe": {
+      "CWE-532": 5,
+      "CWE-601": 7,
+      "CWE-1021": 4,
+      "CWE-693": 5,
+      "CWE-79": 6
+    },
+    "risk_score": 100.0
+  }
+}

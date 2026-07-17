@@ -1,0 +1,84 @@
+Traversal: BFS depth=2 | Start: ['billing.ts', 'BillingPrice', 'BillingPage()'] | 57 nodes found
+
+NODE animations.ts [src=src/lib/animations.ts loc=L1 community=8]
+NODE useAuthStore [src=src/store/auth-store.ts loc=L24 community=22]
+NODE auth-store.ts [src=src/store/auth-store.ts loc=L1 community=11]
+NODE firebase.ts [src=src/lib/firebase.ts loc=L1 community=11]
+NODE firebase-admin.ts [src=src/lib/firebase-admin.ts loc=L1 community=0]
+NODE useCreditStore [src=src/store/credit-store.ts loc=L18 community=47]
+NODE page.tsx [src=src/app/page.tsx loc=L1 community=2]
+NODE topup-hub.tsx [src=src/components/billing/topup-hub.tsx loc=L1 community=1]
+NODE growth-utils.ts [src=src/lib/growth-utils.ts loc=L1 community=80]
+NODE pricing-section.tsx [src=src/components/landing/pricing-section.tsx loc=L1 community=1]
+NODE auth [src=src/lib/firebase.ts loc=L18 community=1]
+NODE subscription-plans.tsx [src=src/components/billing/subscription-plans.tsx loc=L1 community=1]
+NODE credit-store.ts [src=src/store/credit-store.ts loc=L1 community=47]
+NODE billing.ts [src=src/lib/billing.ts loc=L1 community=1]
+NODE page.tsx [src=src/app/dashboard/billing/page.tsx loc=L1 community=15]
+NODE SachetPricing.tsx [src=src/components/billing/SachetPricing.tsx loc=L1 community=1]
+NODE analytics.tsx [src=src/components/layout/analytics.tsx loc=L1 community=1]
+NODE razorpay.ts [src=src/lib/razorpay.ts loc=L1 community=5]
+NODE roi-calculator-section.tsx [src=src/components/landing/roi-calculator-section.tsx loc=L1 community=1]
+NODE route.ts [src=src/app/api/billing/checkout/route.ts loc=L1 community=5]
+NODE stripe.ts [src=src/lib/stripe.ts loc=L1 community=5]
+NODE springTransition [src=src/lib/animations.ts loc=L6 community=15]
+NODE tabContentVariants [src=src/lib/animations.ts loc=L28 community=15]
+NODE route.ts [src=src/app/api/billing/razorpay/checkout/route.ts loc=L1 community=5]
+NODE trackConversion() [src=src/components/layout/analytics.tsx loc=L49 community=1]
+NODE getCreditPack() [src=src/lib/billing.ts loc=L133 community=5]
+NODE stripe [src=src/lib/stripe.ts loc=L25 community=5]
+NODE TopUpHub() [src=src/components/billing/topup-hub.tsx loc=L47 community=22]
+NODE CREDIT_PACKS [src=src/lib/billing.ts loc=L41 community=1]
+NODE buildPilotRequestMailto() [src=src/lib/growth-utils.ts loc=L78 community=1]
+NODE isMockBillingPriceId() [src=src/lib/growth-utils.ts loc=L74 community=1]
+NODE BillingProduct [src=src/lib/billing.ts loc=L33 community=1]
+NODE PricingSection() [src=src/components/landing/pricing-section.tsx loc=L31 community=22]
+NODE SachetPricing() [src=src/components/billing/SachetPricing.tsx loc=L30 community=1]
+NODE getRazorpay() [src=src/lib/razorpay.ts loc=L5 community=5]
+NODE razorpay [src=src/lib/razorpay.ts loc=L23 community=5]
+NODE POST() [src=src/app/api/billing/checkout/route.ts loc=L8 community=5]
+NODE SubscriptionPlans() [src=src/components/billing/subscription-plans.tsx loc=L23 community=22]
+NODE POST() [src=src/app/api/billing/razorpay/checkout/route.ts loc=L6 community=5]
+NODE RoiCalculatorSection() [src=src/components/landing/roi-calculator-section.tsx loc=L32 community=1]
+NODE TabLoadingFallback() [src=src/app/dashboard/billing/page.tsx loc=L12 community=15]
+NODE BillingPrice [src=src/lib/billing.ts loc=L21 community=1]
+NODE ReferralSystem [src=src/app/dashboard/billing/page.tsx loc=L10 community=15]
+NODE CityKey [src=src/components/landing/roi-calculator-section.tsx loc=L30 community=1]
+NODE DisplayPack [src=src/components/landing/pricing-section.tsx loc=L12 community=1]
+NODE BillingPage() [src=src/app/dashboard/billing/page.tsx loc=L25 community=15]
+NODE getInitialCheckoutStatus() [src=src/components/billing/topup-hub.tsx loc=L14 community=1]
+NODE RecurringPlan [src=src/components/billing/subscription-plans.tsx loc=L11 community=1]
+NODE StatusMessage [src=src/components/billing/topup-hub.tsx loc=L12 community=1]
+NODE SubscriptionPlans [src=src/app/dashboard/billing/page.tsx loc=L9 community=15]
+NODE CreditHistory [src=src/app/dashboard/billing/page.tsx loc=L8 community=15]
+NODE CreditPackId [src=src/lib/billing.ts loc=L1 community=1]
+NODE CreditPack [src=src/lib/billing.ts loc=L3 community=1]
+NODE CREDIT_PACKS_BY_ID [src=src/lib/billing.ts loc=L125 community=1]
+NODE containerVariants [src=src/components/billing/topup-hub.tsx loc=L29 community=1]
+NODE cardVariants [src=src/components/billing/topup-hub.tsx loc=L37 community=1]
+NODE CITY_ASSUMPTIONS [src=src/components/landing/roi-calculator-section.tsx loc=L9 community=1]
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> route.ts
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> route.ts
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> subscription-plans.tsx
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> topup-hub.tsx
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> pricing-section.tsx
+EDGE billing.ts --imports_from [EXTRACTED context=import]--> roi-calculator-section.tsx
+EDGE billing.ts --contains [EXTRACTED]--> BillingProduct
+EDGE billing.ts --contains [EXTRACTED]--> CREDIT_PACKS
+EDGE billing.ts --contains [EXTRACTED]--> CREDIT_PACKS_BY_ID
+EDGE billing.ts --contains [EXTRACTED]--> CreditPack
+EDGE billing.ts --contains [EXTRACTED]--> CreditPackId
+EDGE billing.ts --contains [EXTRACTED]--> getCreditPack()
+EDGE BillingPage() --contains [EXTRACTED]--> page.tsx
+EDGE route.ts --contains [EXTRACTED]--> POST()
+EDGE route.ts --imports_from [EXTRACTED context=import]--> firebase-admin.ts
+EDGE route.ts --imports_from [EXTRACTED context=import]--> razorpay.ts
+EDGE route.ts --imports [EXTRACTED context=import]--> razorpay
+EDGE topup-hub.tsx --imports_from [EXTRACTED context=import]--> SachetPricing.tsx
+EDGE topup-hub.tsx --imports [EXTRACTED context=import]--> SachetPricing()
+EDGE topup-hub.tsx --contains [EXTRACTED]--> cardVariants
+EDGE topup-hub.tsx --contains [EXTRACTED]--> containerVariants
+EDGE topup-hub.tsx --contains [EXTRACTED]--> getInitialCheckoutStatus()
+EDGE topup-hub.tsx --contains [EXTRACTED]--> StatusMessage
+EDGE topup-hub.tsx --contains [EXTRACTED]--> TopUpHub()
+... (truncated — 0 more nodes cut by ~2000-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)

@@ -1,0 +1,13 @@
+[project]
+name = "MediScan AI"
+description = "AI-powered clinical diagnostic tool built with Next.js 16 and Firebase."
+language = "typescript"
+
+[commands]
+build = "npm run build"
+test = "npm run lint"
+start = "npm run dev"
+
+[rules]
+ignore_paths = ["node_modules", ".next", "dist", ".git", "coverage"]
+require_confirmation = ["firebase.json", "firestore.rules", "src/lib/firebase-admin.ts"]
