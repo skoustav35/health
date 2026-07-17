@@ -13,6 +13,10 @@ import { withTimeout } from '@/lib/request-utils';
 import { withSecurityHeaders, handleCorsPreflight } from '@/lib/security-headers';
 import { stripMarkdownFences } from '@/lib/stream-utils';
 
+const log = (step: string, extra?: Record<string, unknown>) => {
+  console.log(`[PREDICT-DEBUG] ${step}`, extra ? JSON.stringify(extra) : '');
+};
+
 const MAX_IMAGE_BASE64_CHARS = 4_000_000; // 4MB
 const MAX_IMAGES = 3;
 const SUPPORTED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
@@ -69,29 +73,43 @@ function createAIClient() {
 // 3-minute wrapper (gives the internal stream abort time to fire first)
 const STREAM_TIMEOUT_MS = 150_000;
 export const POST = withTimeout(async (request: NextRequest) => {
+  const startTime = Date.now();
+  log('HANDLER START');
   try {
+    log('STEP_1_validateOrigin');
     if (!validateOrigin(request)) {
+      log('BLOCKED_origin');
       const response = NextResponse.json({ error: 'Forbidden', message: 'Invalid origin' }, { status: 403 });
       return withSecurityHeaders(response);
     }
 
+    log('STEP_2_createAIClient');
     const ai = createAIClient();
     const authHeader = request.headers.get('Authorization');
     if (!authHeader?.startsWith('Bearer ')) {
+      log('BLOCKED_noAuthHeader');
       return withSecurityHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
     }
     const idToken = authHeader.split('Bearer ')[1];
     let uid: string;
     try {
+      log('STEP_3_verifyToken');
       const decodedToken = await adminAuth.verifyIdToken(idToken);
       uid = decodedToken.uid;
-    } catch {
+      log('STEP_3_tokenVerified', { uid });
+    } catch (tokenErr) {
+      log('BLOCKED_invalidToken', { error: String(tokenErr) });
       return withSecurityHeaders(NextResponse.json({ error: 'Invalid token' }, { status: 401 }));
     }
 
+    log('STEP_4_rateLimit');
     const rateLimitResponse = await rateLimitByUser(uid, 'predict', 10);
-    if (rateLimitResponse) return rateLimitResponse;
+    if (rateLimitResponse) {
+      log('BLOCKED_rateLimited');
+      return rateLimitResponse;
+    }
 
+    log('STEP_5_parseFormData');
     const formData = await request.formData();
     const tab = (formData.get('tab') as string) || 'A';
     const numericVitalsRaw = formData.get('numericVitals') as string;
@@ -99,6 +117,7 @@ export const POST = withTimeout(async (request: NextRequest) => {
     try {
       numericVitals = numericVitalsRaw ? JSON.parse(numericVitalsRaw) : {};
     } catch {
+      log('BLOCKED_invalidVitals');
       return withSecurityHeaders(NextResponse.json({ error: 'ValidationError', message: 'Invalid numericVitals JSON' }, { status: 400 }));
     }
     const rawSymptomsText = redactPII((formData.get('rawSymptomsText') as string) || '');
@@ -112,6 +131,7 @@ export const POST = withTimeout(async (request: NextRequest) => {
       ));
     }
 
+    log('STEP_6_processImages');
     const imageFiles = formData.getAll('images') as File[];
     const images: Array<{ base64: string; mimeType: string }> = [];
 
@@ -132,21 +152,27 @@ export const POST = withTimeout(async (request: NextRequest) => {
         mimeType: file.type
       });
     }
+    log('STEP_6_imagesProcessed', { count: images.length, tab });
 
+    log('STEP_7_fetchUserDoc');
     const userDoc = await adminDb.collection('users').doc(uid).get();
     const clinicId = userDoc.exists ? userDoc.data()?.clinicId : null;
 
     if (!clinicId) {
+      log('BLOCKED_noClinic');
       return withSecurityHeaders(NextResponse.json({ error: 'NoClinicAssigned', message: 'You must belong to a clinic to run diagnostic analyses.' }, { status: 403 }));
     }
 
+    log('STEP_8_debitCredits');
     const debitResult = await debitCredits(uid, 1);
     if (!debitResult.success) {
+      log('BLOCKED_insufficientCredits', { balance: debitResult.balance });
       return withSecurityHeaders(NextResponse.json(
         { error: 'InsufficientCredits', message: `You need at least 1 credit. Current balance: ${debitResult.balance}.` },
         { status: 402 }
       ));
     }
+    log('STEP_8_creditsDebited', { balance: debitResult.balance });
 
     let systemInstruction = '';
     let reportType: 'LAB_DIAGNOSTIC' | 'CLINIC_VISIT';
@@ -247,6 +273,7 @@ Output ONLY the JSON object. No text before or after.`;
       reportType = 'LAB_DIAGNOSTIC';
     }
 
+    log('STEP_9_buildPrompt');
     // Build OpenAI-format user message content
     const userContent: Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }> = [];
     let textPrompt = `Patient Vitals: ${JSON.stringify(numericVitals || {})}\n`;
@@ -263,6 +290,7 @@ Output ONLY the JSON object. No text before or after.`;
         });
       }
     }
+    log('STEP_9_promptBuilt', { contentParts: userContent.length, reportType });
 
     const reportId = crypto.randomUUID();
 
@@ -285,11 +313,13 @@ Output ONLY the JSON object. No text before or after.`;
     // Shared refund flag — prevents double refund between inner stream catch and outer catch
     let predictRefunded = false;
 
+    log('STEP_10_createReadableStream');
     try {
       const CLINICAL_CONFIDENCE_THRESHOLD = 0.85; // Strict 85% statistical ceiling
 
       const readable = new ReadableStream({
         async start(controller) {
+          log('STREAM_START');
           let finalFullText = '';
           let finalTokenCount = 0;
 
@@ -310,9 +340,11 @@ Output ONLY the JSON object. No text before or after.`;
 
             const primaryModel = process.env.AI_MODEL || 'big-pickle';
             const fallbackModel = process.env.AI_FALLBACK_MODEL || 'glm-5.2';
+            log('STREAM_AI_MODELS', { primary: primaryModel, fallback: fallbackModel });
 
             let stream: Awaited<ReturnType<typeof ai.chat.completions.create>>;
             try {
+              log('STREAM_AI_CALL_PRIMARY');
               stream = await ai.chat.completions.create({
                 model: primaryModel,
                 messages,
@@ -320,7 +352,9 @@ Output ONLY the JSON object. No text before or after.`;
                 top_p: 0.9,
                 stream: true,
               }, { signal: streamAbortController.signal });
+              log('STREAM_AI_CALL_PRIMARY_OK');
             } catch (primaryErr) {
+              log('STREAM_AI_CALL_PRIMARY_FAILED', { error: String(primaryErr) });
               console.warn(`[MediScan AI] Primary model ${primaryModel} failed: ${primaryErr}. Falling back to ${fallbackModel}.`);
               stream = await ai.chat.completions.create({
                 model: fallbackModel,
@@ -329,8 +363,10 @@ Output ONLY the JSON object. No text before or after.`;
                 top_p: 0.9,
                 stream: true,
               }, { signal: streamAbortController.signal });
+              log('STREAM_AI_CALL_FALLBACK_OK');
             }
 
+            log('STREAM_CHUNKS_START');
             for await (const chunk of stream) {
               if (streamAborted) {
                 throw new Error('Client aborted mid-stream');
@@ -357,6 +393,8 @@ Output ONLY the JSON object. No text before or after.`;
               }
             }
 
+            log('STREAM_CHUNKS_DONE', { textLength: finalFullText.length, tokens: finalTokenCount });
+
             // Phase 3 & 4: Calculate confidence from logprobs
             // NOTE: OpenCode Zen may not support logprobs. When unavailable,
             // we fall back to a simplified heuristic based on JSON validity.
@@ -377,6 +415,7 @@ Output ONLY the JSON object. No text before or after.`;
                 }
               }
             }
+            log('STREAM_CONFIDENCE', { avgConfidence, logprobsCount: collectedLogprobs.length });
 
             let finalData: GeneratedReportData | null = null;
 
@@ -467,12 +506,14 @@ Output ONLY the JSON object. No text before or after.`;
               reportData.diagnosticData = cleanData as UnifiedReportDocument['diagnosticData'];
             }
 
+            log('STREAM_SAVEREPORT');
             await adminDb.collection('reports').doc(reportId).set(reportData);
 
             // Track token consumption for cost monitoring
             const avgConfidencePercent = Math.round(avgConfidence * 100);
 
             const auditLogId = crypto.randomUUID();
+            log('STREAM_SAVEAUDIT');
             await adminDb.collection('clinics').doc(clinicId).collection('audit_logs').doc(auditLogId).set({
               logId: auditLogId,
               timestamp: FieldValue.serverTimestamp(),
@@ -484,8 +525,10 @@ Output ONLY the JSON object. No text before or after.`;
               imageCount: images.length,
             });
 
+            log('STREAM_CLOSE', { elapsed: Date.now() - startTime });
             controller.close();
           } catch (e) {
+            log('STREAM_ERROR', { error: String(e), elapsed: Date.now() - startTime });
             const isAbort =
               (e instanceof Error && e.name === 'AbortError') ||
               (e instanceof Error && e.message?.includes('abort'));
@@ -514,6 +557,7 @@ Output ONLY the JSON object. No text before or after.`;
         }
       });
 
+      log('STEP_11_returnResponse', { elapsed: Date.now() - startTime });
       return withSecurityHeaders(new NextResponse(readable, {
         headers: {
           'Content-Type': 'application/json',
@@ -538,6 +582,7 @@ Output ONLY the JSON object. No text before or after.`;
     }
 
   } catch (error) {
+    log('HANDLER_ERROR', { error: String(error), elapsed: Date.now() - startTime });
     console.error('Diagnostic endpoint error:', error);
     const errorResponse = NextResponse.json({ error: 'InternalError', message: 'An unexpected error occurred.' }, { status: 500 });
     return withSecurityHeaders(errorResponse);
