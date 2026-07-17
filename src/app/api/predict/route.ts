@@ -104,6 +104,18 @@ export const POST = async (request: NextRequest) => {
 
   const reportId = crypto.randomUUID();
 
+  // Peek at tab to set x-report-type header before streaming starts.
+  // Headers are fixed at NextResponse construction, so we must know reportType early.
+  let headerReportType: 'LAB_DIAGNOSTIC' | 'CLINIC_VISIT' = 'LAB_DIAGNOSTIC';
+  try {
+    const peekForm = await request.clone().formData();
+    if ((peekForm.get('tab') as string) === 'D') {
+      headerReportType = 'CLINIC_VISIT';
+    }
+  } catch {
+    // If we can't peek, default to LAB_DIAGNOSTIC
+  }
+
   const streamAbortController = new AbortController();
   const streamTimer = setTimeout(() => {
     console.warn(`[MediScan AI] Stream timeout after ${STREAM_TIMEOUT_MS / 1000}s, aborting upstream`);
@@ -112,13 +124,16 @@ export const POST = async (request: NextRequest) => {
   }, STREAM_TIMEOUT_MS);
 
   let predictRefunded = false;
+  let creditsDebited = false;
 
   const readable = new ReadableStream({
     async start(controller) {
       const enc = new TextEncoder();
       try {
         // ── Placeholder: keeps the Netlify gateway alive ──
-        controller.enqueue(enc.encode('[MediScan] Analyzing your medical data...\n'));
+        // IMPORTANT: Do NOT start with `[` or `{` — stripMarkdownFences()
+        // looks for the first `[` or `{` and keeps everything after it.
+        controller.enqueue(enc.encode('--- Analyzing your medical data...\n'));
 
         if (streamAborted) {
           throw new Error('Client aborted before processing started');
@@ -164,7 +179,7 @@ export const POST = async (request: NextRequest) => {
           images.push({ base64: Buffer.from(buffer).toString('base64'), mimeType: file.type });
         }
 
-        controller.enqueue(enc.encode('[MediScan] Verifying clinic access...\n'));
+        controller.enqueue(enc.encode('--- Verifying clinic access...\n'));
 
         const userDoc = await adminDb.collection('users').doc(uid).get();
         const clinicId = userDoc.exists ? userDoc.data()?.clinicId : null;
@@ -178,8 +193,9 @@ export const POST = async (request: NextRequest) => {
           controller.error(new Error(`You need at least 1 credit. Current balance: ${debitResult.balance}.`));
           return;
         }
+        creditsDebited = true;
 
-        controller.enqueue(enc.encode('[MediScan] Generating AI report...\n'));
+        controller.enqueue(enc.encode('--- Generating AI report...\n'));
 
         // ── Build system prompt ──
         let systemInstruction = '';
@@ -483,8 +499,12 @@ Output ONLY the JSON object. No text before or after.`;
           console.warn('[MediScan AI] Stream aborted (client disconnect or timeout)');
         } else {
           console.error('[MediScan AI] Predict stream error:', e);
+          // Log the raw buffer so we can debug parse failures
+          if (typeof finalFullText !== 'undefined' && finalFullText) {
+            console.error('[MediScan AI] Raw AI output (first 500 chars):', finalFullText.substring(0, 500));
+          }
         }
-        if (!predictRefunded) {
+        if (!predictRefunded && creditsDebited) {
           predictRefunded = true;
           try {
             await addCredits(uid, 1, `refund_predict_stream_${reportId}`);
@@ -508,7 +528,7 @@ Output ONLY the JSON object. No text before or after.`;
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
       'x-report-id': reportId,
-      'x-report-type': 'LAB_DIAGNOSTIC'
+      'x-report-type': headerReportType
     }
   }));
 };
