@@ -5,7 +5,7 @@ import Script from 'next/script';
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
-export function Analytics({ nonce }: { nonce?: string }) {
+export function Analytics() {
   useEffect(() => {
     // Track page views on route changes
     const handleRouteChange = () => {
@@ -27,11 +27,10 @@ export function Analytics({ nonce }: { nonce?: string }) {
   return (
     <>
       <Script
-        nonce={nonce}
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
         strategy="afterInteractive"
       />
-      <Script nonce={nonce} id="google-analytics" strategy="afterInteractive">
+      <Script id="google-analytics" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}

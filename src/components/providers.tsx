@@ -2,6 +2,6 @@
 
 import { MotionConfig } from 'framer-motion';
 
-export function Providers({ nonce, children }: { nonce: string; children: React.ReactNode }) {
-  return <MotionConfig nonce={nonce}>{children}</MotionConfig>;
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <MotionConfig>{children}</MotionConfig>;
 }

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import Script from "next/script";
 import { Geist } from "next/font/google";
 import { Analytics } from "@/components/layout/analytics";
@@ -64,24 +63,22 @@ export const viewport: Viewport = {
   themeColor: "#0a0e1a",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const nonce = (await headers()).get('x-nonce') || '';
-
   return (
     <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body className={`${geist.className} bg-transparent text-white antialiased`}>
         <a href="#main-content" className="skip-to-content">
           Skip to main content
         </a>
-        <Providers nonce={nonce}>
+        <Providers>
           {children}
         </Providers>
-        <Analytics nonce={nonce} />
-        <Script nonce={nonce} id="sw-register" strategy="afterInteractive">
+        <Analytics />
+        <Script id="sw-register" strategy="afterInteractive">
           {`
             if ('serviceWorker' in navigator) {
               window.addEventListener('load', function() {
@@ -97,7 +94,7 @@ export default async function RootLayout({
             }
           `}
         </Script>
-        <Script nonce={nonce} id="json-ld" type="application/ld+json" strategy="afterInteractive">
+        <Script id="json-ld" type="application/ld+json" strategy="afterInteractive">
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
