@@ -7,7 +7,7 @@ const PAGE_CSP = [
   "default-src 'self'",
   `script-src 'self'${isDev ? " 'unsafe-eval'" : ''} 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com`,
   `style-src 'self' 'unsafe-inline'`,
-  `connect-src 'self'${isDev ? " ws: wss:" : ''} https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov`,
+  `connect-src 'self'${isDev ? " ws: wss:" : ''} https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com`,
   "img-src 'self' data: https://*.googleapis.com https://www.googletagmanager.com",
   "font-src 'self' data: https://frontend-cdn.perplexity.ai",
   "frame-src 'self' https://js.stripe.com https://*.firebaseapp.com https://api.razorpay.com",
@@ -15,7 +15,7 @@ const PAGE_CSP = [
 
 const API_CSP = [
   "default-src 'none'",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://opencode.ai https://api.stripe.com wss://*.firebaseio.com",
   "form-action 'none'",
   "frame-ancestors 'none'",
 ].join('; ');
