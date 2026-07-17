@@ -1,10 +1,9 @@
 [build]
-  command = "npm run build"
+  command = "next build --webpack"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
-  NEXT_TURBOPACK = "0"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
