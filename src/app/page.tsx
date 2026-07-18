@@ -2,6 +2,7 @@ import { SceneWrapper } from '@/components/landing/scene/SceneWrapper';
 import { Navbar } from '@/components/landing/navbar';
 import { HeroSection } from '@/components/landing/hero-section';
 import { FeaturesSection } from '@/components/landing/features-section';
+import { ModelsSection } from '@/components/landing/models-section';
 import { RoiCalculatorSection } from '@/components/landing/roi-calculator-section';
 import { HowItWorksSection } from '@/components/landing/how-it-works';
 import { PricingSection } from '@/components/landing/pricing-section';
@@ -16,6 +17,7 @@ export default function Home() {
       <Navbar />
       <HeroSection />
       <FeaturesSection />
+      <ModelsSection />
       <RoiCalculatorSection />
       <HowItWorksSection />
       <PricingSection />

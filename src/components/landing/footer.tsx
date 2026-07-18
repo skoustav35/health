@@ -4,6 +4,7 @@ import { TrustBadges } from './trust-badges';
 const footerLinks = {
   product: [
     { label: 'Features', href: '/features' },
+    { label: 'Models', href: '/models' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'FAQ', href: '/faq' },
