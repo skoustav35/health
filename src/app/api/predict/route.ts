@@ -507,6 +507,14 @@ Output ONLY the JSON object. No text before or after.`;
 
         console.log(`[MediScan AI] Predict done in ${Date.now() - startTime}ms | tab=${tab} | tokens=${finalTokenCount} | confidence=${avgConfidencePercent}%`);
         console.log(`[MediScan DIAG] Firestore save succeeded for reportId=${reportId}`);
+
+        // ── Send final parsed data as a guaranteed end-of-stream marker ──
+        // AI streaming chunks may be lost in transit (Netlify gateway buffering).
+        // This ensures the client always gets the authoritative parsed data.
+        const clientReadyData = reportData.diagnosticData || reportData.clinicData || {};
+        const finalMarker = `__MEDISCAN_FINAL_DATA__${JSON.stringify(clientReadyData)}__END__`;
+        controller.enqueue(enc.encode(finalMarker));
+
         controller.close();
 
       } catch (e) {

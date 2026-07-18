@@ -87,6 +87,23 @@ export async function consumeStructuredStream<T>(
     return interceptedData as T;
   }
 
+  // ── Check for end-of-stream marker (authoritative server-parsed data) ──
+  const FINAL_MARKER = '__MEDISCAN_FINAL_DATA__';
+  const END_MARKER = '__END__';
+  const markerIdx = buffer.lastIndexOf(FINAL_MARKER);
+  if (markerIdx >= 0) {
+    const jsonStart = markerIdx + FINAL_MARKER.length;
+    const jsonEnd = buffer.indexOf(END_MARKER, jsonStart);
+    if (jsonEnd > jsonStart) {
+      try {
+        const jsonStr = buffer.substring(jsonStart, jsonEnd);
+        return JSON.parse(jsonStr) as T;
+      } catch (e) {
+        console.warn('[StreamUtils] Failed to parse final data marker, falling back to buffer parse:', e);
+      }
+    }
+  }
+
   try {
     return JSON.parse(jsonrepair(stripMarkdownFences(buffer))) as T;
   } catch (e) {
