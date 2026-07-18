@@ -110,32 +110,35 @@ export function ClinicalEntry() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        const errMsg = errorData.error || errorData.message || 'Analysis failed';
         if (response.status === 402) {
-          setError(errorData.message || 'Insufficient credits');
+          setError(errMsg || 'Insufficient credits');
         } else if (response.status === 503) {
-          setError(errorData.message || 'AI service unavailable. Credit refunded.');
+          setError(errMsg || 'AI service unavailable. Credit refunded.');
         } else {
-          setError(errorData.message || 'Analysis failed');
+          setError(errMsg || 'Analysis failed');
         }
         return;
       }
 
-      const reportId = response.headers.get('x-report-id');
-      const reportType = response.headers.get('x-report-type') as UnifiedReportDocument['reportType'];
+      const result = await response.json();
+      const reportId: string = result.reportId;
+      const reportType: UnifiedReportDocument['reportType'] = result.reportType || 'LAB_DIAGNOSTIC';
+      const diagnosticData = result.data;
 
-      console.log(`[MediScan CLIENT] Response received | status=${response.status} | reportId=${reportId} | reportType=${reportType}`);
+      console.log(`[MediScan CLIENT] Response received | reportId=${reportId} | reportType=${reportType}`);
+      console.log(`[MediScan CLIENT] diagnosticData keys:`, diagnosticData ? Object.keys(diagnosticData) : 'null');
 
-      if (!reportId) {
+      if (!reportId || !diagnosticData) {
         throw new Error('Diagnostic analysis returned an incomplete report.');
       }
 
-      // Start rendering the report immediately
-      const initialReport: UnifiedReportDocument = {
-        reportId: reportId,
+      setActiveReport({
+        reportId,
         userId: user.uid,
         timestamp: Timestamp.now(),
-        reportType: reportType || 'LAB_DIAGNOSTIC',
-        diagnosticData: { currentDiagnoses: [], futureComplications: [], essentialNeededScans: [] },
+        reportType,
+        diagnosticData,
         inputParameters: {
           numericVitals: {
             age: vitals.age ?? null,
@@ -151,24 +154,6 @@ export function ClinicalEntry() {
           },
           uploadedMedia: [],
         },
-      };
-
-      const { consumeStructuredStream } = await import('@/lib/stream-utils');
-
-      const finalDiagnosticData = await consumeStructuredStream<UnifiedReportDocument['diagnosticData']>(
-        response,
-        () => {} // No-op: we only set the report after stream completes to avoid premature tab switch
-      );
-
-      console.log(`[MediScan CLIENT] Stream consumed | type=${typeof finalDiagnosticData} | keys=`, finalDiagnosticData ? Object.keys(finalDiagnosticData) : 'null');
-      console.log(`[MediScan CLIENT] currentDiagnoses count:`, (finalDiagnosticData as any)?.currentDiagnoses?.length ?? 'N/A');
-      console.log(`[MediScan CLIENT] futureComplications count:`, (finalDiagnosticData as any)?.futureComplications?.length ?? 'N/A');
-      console.log(`[MediScan CLIENT] essentialNeededScans count:`, (finalDiagnosticData as any)?.essentialNeededScans?.length ?? 'N/A');
-      console.log(`[MediScan CLIENT] full data preview:`, JSON.stringify(finalDiagnosticData)?.substring(0, 500));
-
-      setActiveReport({
-        ...initialReport,
-        diagnosticData: finalDiagnosticData,
       });
 
     } catch (err) {

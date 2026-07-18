@@ -280,6 +280,7 @@ export function ClinicIntake() {
     }
 
     setIsSubmitting(true);
+    setIsAnalyzing(true);
     setError(null);
 
     try {
@@ -307,70 +308,41 @@ export function ClinicIntake() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        const errMsg = errorData.error || errorData.message || 'Clinical consultation failed';
         if (response.status === 402) {
-          setError(errorData.message || 'Insufficient credits');
+          setError(errMsg || 'Insufficient credits');
         } else if (response.status === 503) {
-          setError(errorData.message || 'AI service unavailable. Credit refunded.');
+          setError(errMsg || 'AI service unavailable. Credit refunded.');
         } else {
-          setError(errorData.message || 'Clinical consultation failed');
+          setError(errMsg);
         }
         return;
       }
 
-      const reportId = response.headers.get('x-report-id');
-      const reportType = response.headers.get('x-report-type') as UnifiedReportDocument['reportType'];
+      const result = await response.json();
+      const reportId: string = result.reportId;
+      const reportType: UnifiedReportDocument['reportType'] = result.reportType || 'CLINIC_VISIT';
+      const clinicData = result.data;
 
-      if (!reportId) {
+      if (!reportId || !clinicData) {
         throw new Error('Clinical consultation returned an incomplete report.');
       }
 
-      const initialReport: UnifiedReportDocument = {
-        reportId: reportId,
+      setIsSubmitting(false);
+      setIsAnalyzing(false);
+
+      setActiveReport({
+        reportId,
         userId: user.uid,
         timestamp: Timestamp.now(),
-        reportType: reportType || 'CLINIC_VISIT',
-        clinicData: {
-          clinicalAssessment: { summary: '', suspectedPrimaryEtiology: '', globalConfidenceScore: 0 },
-          therapeuticInterventions: [],
-          diagnosticRequirements: [],
-          specialistReferrals: []
-        },
+        reportType,
+        clinicData,
         inputParameters: {
           numericVitals: vitals,
           rawSymptomsText: symptoms,
           uploadedMedia: [],
         },
-      };
-
-      setIsSubmitting(false);
-      setIsAnalyzing(true);
-      setAnalysisProgress('Initializing AI clinical analysis...');
-
-      const { consumeStructuredStream } = await import('@/lib/stream-utils');
-
-      let hasReceivedData = false;
-
-      const finalClinicData = await consumeStructuredStream<UnifiedReportDocument['clinicData']>(
-        response,
-        (partialData) => {
-          if (!hasReceivedData) {
-            hasReceivedData = true;
-            setAnalysisProgress('Streaming clinical data...');
-          }
-          setActiveReport({
-            ...initialReport,
-            clinicData: partialData as UnifiedReportDocument['clinicData'],
-          });
-        }
-      );
-
-      const completedReport = {
-        ...initialReport,
-        clinicData: finalClinicData,
-      };
-
-      setActiveReport(completedReport);
-      setIsAnalyzing(false);
+      });
       setClinicSubTab('results');
     } catch (err) {
       setIsAnalyzing(false);
