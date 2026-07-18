@@ -11,14 +11,6 @@
  */
 export function toPercent(value: number | undefined | null): number {
   if (value == null || !Number.isFinite(value)) return 0;
-  return value <= 1 ? Math.round(value * 100) : Math.round(value);
-}
-
-/**
- * Same as toPercent but returns a float with one decimal for more precision
- * when needed (e.g. probability bars).
- */
-export function toPercent1(value: number | undefined | null): number {
-  if (value == null || !Number.isFinite(value)) return 0;
-  return value <= 1 ? Math.round(value * 1000) / 10 : Math.round(value * 10) / 10;
+  const pct = value <= 1 ? value * 100 : value;
+  return Math.round(Math.max(0, Math.min(100, pct)));
 }

@@ -15,9 +15,12 @@ export function redactPII(text: string): string {
   const indianPhoneRegex = /\b(?:\+91[\s-]?)?[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{4}\b/g;
   redacted = redacted.replace(indianPhoneRegex, '[REDACTED_PHONE]');
 
-  // Mask US Phone Numbers
-  const usPhoneRegex = /(?:\+?1[\s-]?)?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}/g;
-  redacted = redacted.replace(usPhoneRegex, '[REDACTED_PHONE]');
+  // Mask US Phone Numbers (anchored to avoid matching 10-digit IDs)
+  const usPhoneRegex = /(?:^|(?<=\s)|(?:\+?1[\s-]?)?(?:\())\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?:$|(?=\s))/g;
+  redacted = redacted.replace(usPhoneRegex, (match) => {
+    if (match.trim().length < 10) return match;
+    return '[REDACTED_PHONE]';
+  });
 
   // Mask Social Security Numbers (SSN) — run AFTER phone to avoid conflicts
   const ssnRegex = /\b\d{3}-\d{2}-\d{4}\b/g;

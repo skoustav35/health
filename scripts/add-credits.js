@@ -25,7 +25,7 @@ const db = getDatabase(app);
 
 async function main() {
   const email = process.argv[2];
-  const amount = parseInt(process.argv[3]) || 10;
+  const amount = parseFloat(process.argv[3]) || 10;
 
   if (!email) {
     console.error('Usage: node scripts/add-credits.js <email> [amount]');

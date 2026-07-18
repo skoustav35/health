@@ -51,7 +51,7 @@ export default function ClinicAdminDashboard() {
       unsubClinic();
       unsubLogs();
     };
-  }, [dbUser]);
+  }, [dbUser?.role, dbUser?.clinicId]);
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();

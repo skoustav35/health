@@ -63,6 +63,11 @@ export function GlobalKeyframes() {
     style.setAttribute('data-global-keyframes', '');
     style.textContent = allKeyframes;
     document.head.appendChild(style);
+
+    return () => {
+      style.remove();
+      injected.current = false;
+    };
   }, []);
 
   return null;

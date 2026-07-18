@@ -347,7 +347,6 @@ Output ONLY the JSON object. No text before or after.`;
         // ── Stream AI chunks to client ──
         let finalTokenCount = 0;
         const collectedLogprobs: number[] = [];
-        let hasValidData = false;
 
         for await (const chunk of stream) {
           if (streamAborted) {
@@ -442,7 +441,6 @@ Output ONLY the JSON object. No text before or after.`;
         }
 
         normalizeReportPercentages(finalData);
-        hasValidData = true;
 
         // ── Save report to Firestore ──
         const reportData: Omit<UnifiedReportDocument, 'timestamp'> & { timestamp: FieldValue } = {
@@ -466,9 +464,11 @@ Output ONLY the JSON object. No text before or after.`;
         };
 
         if (tab === 'D') {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { _intercept, ...cleanData } = finalData as SafetyInterceptClinicData;
           reportData.clinicData = cleanData as UnifiedReportDocument['clinicData'];
         } else {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { _intercept, ...cleanData } = finalData as SafetyInterceptDiagnosticData;
           reportData.diagnosticData = cleanData as UnifiedReportDocument['diagnosticData'];
         }

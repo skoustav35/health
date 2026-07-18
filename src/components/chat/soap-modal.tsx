@@ -67,7 +67,7 @@ const soapSections: Array<{
 export function SOAPModal({ isOpen, soapNote, isLoading, onClose }: SOAPModalProps) {
   const [copied, setCopied] = useState(false);
   const { dbUser } = useAuthStore();
-  const exportTimestamp = Timestamp.now();
+  const [exportTimestamp] = useState(() => Timestamp.now());
 
   const handleCopy = async () => {
     if (!soapNote) return;

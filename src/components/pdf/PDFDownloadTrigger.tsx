@@ -53,7 +53,8 @@ export function PDFDownloadTrigger({ report, clinicName, doctorName }: Props) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `MedDiag_${report.reportType}_${report.reportId.substring(0, 8)}.pdf`;
+      const safeId = report.reportId?.substring(0, 8) || Date.now().toString(36);
+      a.download = `MedDiag_${report.reportType}_${safeId}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

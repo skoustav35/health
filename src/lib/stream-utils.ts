@@ -36,11 +36,21 @@ export async function consumeStructuredStream<T>(
     }
 
     const readPromise = reader.read();
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('AI response timed out. The analysis took too long — please try again.')), remaining)
-    );
+    let readTimer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      readTimer = setTimeout(() => reject(new Error('AI response timed out. The analysis took too long — please try again.')), remaining);
+    });
 
-    const { done, value } = await Promise.race([readPromise, timeoutPromise]);
+    let done: boolean;
+    let value: Uint8Array | undefined;
+    try {
+      ({ done, value } = await Promise.race([readPromise, timeoutPromise]));
+    } catch (err) {
+      clearTimeout(readTimer);
+      reader.cancel();
+      throw err;
+    }
+    clearTimeout(readTimer);
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });

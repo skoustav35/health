@@ -1,37 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export function AmbientScribe() {
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [language, setLanguage] = useState('en-IN');
   const [supportError, setSupportError] = useState<string | null>(null);
+  const recognitionRef = useRef<unknown | null>(null);
   
   const handleRecordToggle = () => {
     if (isRecording) {
       setIsRecording(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const win = window as unknown as Window & { currentRecognition?: any };
-      if (win.currentRecognition) {
-        win.currentRecognition.stop();
+      const rec = recognitionRef.current as { stop?: () => void } | null;
+      if (rec?.stop) {
+        try { rec.stop(); } catch { /* ignore */ }
       }
     } else {
       setIsRecording(true);
       setTranscript('');
       
-      const win = window as unknown as Window & {
-        SpeechRecognition: typeof window.SpeechRecognition;
-        webkitSpeechRecognition: typeof window.SpeechRecognition;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        currentRecognition: any;
-      };
-      const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const win = window as any;
+      const SpeechRecognitionAPI = win.SpeechRecognition || win.webkitSpeechRecognition;
       
-      if (SpeechRecognition) {
+      if (SpeechRecognitionAPI) {
         setSupportError(null);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const recognition = new SpeechRecognition() as any;
+        const recognition = new SpeechRecognitionAPI();
         recognition.continuous = true;
         recognition.interimResults = true;
         recognition.lang = language;
@@ -54,13 +49,22 @@ export function AmbientScribe() {
         };
         
         recognition.start();
-        win.currentRecognition = recognition;
+        recognitionRef.current = recognition;
       } else {
         setSupportError('Speech recognition is not available in this browser. Use Chrome, Edge, or another Chromium browser.');
         setIsRecording(false);
       }
     }
   };
+
+  useEffect(() => {
+    return () => {
+      const rec = recognitionRef.current as { stop?: () => void } | null;
+      if (rec?.stop) {
+        try { rec.stop(); } catch { /* ignore */ }
+      }
+    };
+  }, []);
 
   return (
     <div className="w-full rounded-2xl overflow-hidden glass-strong border border-white/10 p-6 space-y-4">
@@ -127,11 +131,6 @@ export function AmbientScribe() {
         <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-xl">
           <h4 className="text-cyan-400 text-xs uppercase tracking-wider mb-2">Generated SOAP Note</h4>
           <p className="text-white/80 text-sm leading-relaxed">{transcript || 'Listening...'}</p>
-          {!isRecording && transcript && (
-            <button className="mt-3 px-4 py-2 w-full bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white rounded-lg font-medium shadow-[0_0_20px_rgba(34,211,238,0.2)] transition-all">
-              Save to Case History
-            </button>
-          )}
         </div>
     </div>
   );

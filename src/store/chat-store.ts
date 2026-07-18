@@ -40,23 +40,29 @@ export const useChatStore = create<ChatState>((set) => ({
     return { messages: newMessages.length > 100 ? newMessages.slice(newMessages.length - 100) : newMessages };
   }),
   setMessages: (messages) => set({ messages }),
-  loadSession: (sessionId, messages, expiresAt, isPermanent) => set({
-    activeSessionId: sessionId,
-    messages,
-    sessionExpiresAt: expiresAt,
-    isPermanent,
-    error: null,
+  loadSession: (sessionId, messages, expiresAt, isPermanent) => set((state) => {
+    const existingIds = new Set(state.messages.map(m => m.id));
+    const newMsgs = messages.filter(m => !existingIds.has(m.id));
+    return {
+      activeSessionId: sessionId,
+      messages: newMsgs.length > 0 ? [...state.messages, ...newMsgs] : messages,
+      sessionExpiresAt: expiresAt,
+      isPermanent,
+      error: null,
+    };
   }),
-  clearSession: () => set({
-    activeSessionId: null,
-    messages: [],
-    sessionExpiresAt: null,
-    isExporting: false,
-    isPermanent: false,
-    isLoading: false,
-    error: null,
-    isSending: false,
-  }),
+  clearSession: () => {
+    set({
+      activeSessionId: null,
+      messages: [],
+      sessionExpiresAt: null,
+      isExporting: false,
+      isPermanent: false,
+      isLoading: false,
+      error: null,
+      isSending: false,
+    });
+  },
   setActiveSessionId: (id) => set({ activeSessionId: id }),
   setExporting: (exporting) => set({ isExporting: exporting }),
   setPermanent: (permanent) => set({ isPermanent: permanent }),

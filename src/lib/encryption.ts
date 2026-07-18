@@ -24,9 +24,14 @@ export async function deriveKey(uid: string): Promise<CryptoKey> {
     ['deriveKey']
   );
 
-  const salt = encoder.encode(
-    process.env.NEXT_PUBLIC_ENCRYPTION_SALT || 'mediscan-default-salt-change-in-production'
-  );
+  const envSalt = process.env.NEXT_PUBLIC_ENCRYPTION_SALT;
+  if (!envSalt) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CRITICAL: NEXT_PUBLIC_ENCRYPTION_SALT must be set in production');
+    }
+    console.warn('[encryption] Using fallback salt — set NEXT_PUBLIC_ENCRYPTION_SALT for real encryption');
+  }
+  const salt = encoder.encode(envSalt || 'mediscan-dev-only-fallback');
 
   return crypto.subtle.deriveKey(
     {
@@ -62,8 +67,12 @@ export async function encrypt<T>(data: T, uid: string): Promise<string> {
   combined.set(iv, 0);
   combined.set(new Uint8Array(encrypted), iv.length);
 
-  // Convert to base64 for Firebase storage
-  return btoa(String.fromCharCode(...combined));
+  // Convert to base64 for Firebase storage (chunked to avoid stack overflow on large payloads)
+  let binary = '';
+  for (let i = 0; i < combined.length; i++) {
+    binary += String.fromCharCode(combined[i]);
+  }
+  return btoa(binary);
 }
 
 /**

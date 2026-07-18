@@ -66,7 +66,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
             </li>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-l-3 border-l-2 border-violet-400/40 bg-violet-500/[0.06] rounded-r-lg px-4 py-2 my-2">
+            <blockquote className="border-l-[3px] border-violet-400/40 bg-violet-500/[0.06] rounded-r-lg px-4 py-2 my-2">
               <div className="text-sm text-white/70 italic leading-relaxed">
                 {children}
               </div>

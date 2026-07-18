@@ -210,7 +210,7 @@ export const ClinicalReportPDF = ({ report, clinicName, doctorName }: Props) => 
               <View style={styles.gridCol}>
                 <Text style={styles.sectionTitle}>Diagnostic Requirements</Text>
                 <View style={styles.box}>
-                  {report.clinicData.diagnosticRequirements.map((d, i) => (
+                  {(report.clinicData.diagnosticRequirements ?? []).map((d, i) => (
                      <View key={i} style={{ marginBottom: 4 }}>
                        <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 10 }}>{d.name} ({d.type}) - {d.urgency}</Text>
                        <Text style={styles.textSmall}>{d.rationale}</Text>
@@ -221,7 +221,7 @@ export const ClinicalReportPDF = ({ report, clinicName, doctorName }: Props) => 
               <View style={styles.gridCol}>
                 <Text style={styles.sectionTitle}>Specialist Referrals</Text>
                 <View style={styles.box}>
-                  {report.clinicData.specialistReferrals.map((r, i) => (
+                  {(report.clinicData.specialistReferrals ?? []).map((r, i) => (
                      <View key={i} style={{ marginBottom: 4 }}>
                        <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 10 }}>{r.specialty} ({r.urgency})</Text>
                        <Text style={styles.textSmall}>Trigger: {r.triggerCondition}</Text>
