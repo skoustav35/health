@@ -589,7 +589,7 @@ export function ResultsFlashcards() {
   const affiliateData = useMemo(() => {
     if (!activeReport?.diagnosticData) return { scans: [], medications: [] };
     const scans = activeReport.diagnosticData.essentialNeededScans || [];
-    const medications = activeReport.diagnosticData.currentDiagnoses.flatMap(d => d.saferMedicationSuggestions?.map(m => m.name) || []);
+    const medications = (activeReport.diagnosticData.currentDiagnoses || []).flatMap(d => d.saferMedicationSuggestions?.map(m => m.name) || []);
     return { scans, medications };
   }, [activeReport]);
 
