@@ -282,15 +282,59 @@ export function LoginForm() {
       {/* ═══════════════════════════════════════════
           RIGHT PANEL — Auth Form
       ═══════════════════════════════════════════ */}
-      <div className="relative flex w-full lg:w-[45%] xl:w-[40%] items-center justify-center px-6 py-12">
-        {/* Subtle background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-cyan-500/[0.03] blur-[150px]" />
+      <div className="relative flex w-full lg:w-[45%] xl:w-[40%] items-center justify-center px-6 py-12 overflow-hidden">
+        {/* ── Aurora Background ── */}
+        <div className="absolute inset-0">
+          <motion.div
+            className="absolute top-[-20%] right-[-10%] h-[700px] w-[700px] rounded-full bg-gradient-to-br from-cyan-500/[0.09] via-blue-600/[0.05] to-transparent blur-[140px]"
+            animate={{ x: [0, -40, 0], y: [0, 30, 0], scale: [1, 1.15, 1] }}
+            transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.div
+            className="absolute bottom-[-15%] left-[-5%] h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-violet-600/[0.08] via-fuchsia-500/[0.04] to-transparent blur-[120px]"
+            animate={{ x: [0, 30, 0], y: [0, -25, 0], scale: [1, 1.2, 1] }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+          />
+          <motion.div
+            className="absolute top-[40%] left-[30%] h-[350px] w-[350px] rounded-full bg-gradient-to-r from-emerald-500/[0.05] to-teal-400/[0.03] blur-[100px]"
+            animate={{ scale: [0.8, 1.3, 0.8], opacity: [0.4, 0.7, 0.4] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+          />
+        </div>
 
+        {/* ── Floating Geometric Accents ── */}
         <motion.div
-          className="relative z-10 w-full max-w-[420px]"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute top-[12%] right-[15%] h-16 w-16 rounded-xl border border-cyan-400/[0.08] bg-cyan-400/[0.03] backdrop-blur-sm"
+          animate={{ rotate: [0, 90, 180, 270, 360], y: [0, -15, 0] }}
+          transition={{ rotate: { duration: 20, repeat: Infinity, ease: 'linear' }, y: { duration: 6, repeat: Infinity, ease: 'easeInOut' } }}
+        />
+        <motion.div
+          className="absolute bottom-[18%] right-[20%] h-10 w-10 rounded-full border border-violet-400/[0.08] bg-violet-400/[0.03]"
+          animate={{ y: [0, -20, 0], scale: [1, 1.1, 1] }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+        />
+        <motion.div
+          className="absolute top-[55%] right-[8%] h-3 w-3 rounded-full bg-emerald-400/[0.15]"
+          animate={{ scale: [1, 1.8, 1], opacity: [0.15, 0.4, 0.15] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute top-[25%] left-[8%] h-6 w-6 rotate-45 border border-cyan-400/[0.06]"
+          animate={{ rotate: [45, 135, 45], opacity: [0.3, 0.6, 0.3] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
+        />
+        <motion.div
+          className="absolute bottom-[30%] left-[12%] h-2 w-2 rounded-full bg-cyan-400/[0.2]"
+          animate={{ y: [0, -12, 0], opacity: [0.2, 0.5, 0.2] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+        />
+
+        {/* ── Form Card ── */}
+        <motion.div
+          className="relative z-10 w-full max-w-[440px]"
+          initial={{ opacity: 0, x: 40, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Mobile-only Logo */}
           <div className="lg:hidden text-center mb-8">
@@ -305,224 +349,293 @@ export function LoginForm() {
             <p className="text-sm text-white/40 mt-1">Clinical Decision Support</p>
           </div>
 
-          {/* Welcome Text */}
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-white tracking-tight">
-              {mode === 'signin' ? 'Welcome back' : 'Create your account'}
-            </h2>
-            <p className="text-sm text-white/40 mt-2">
-              {mode === 'signin'
-                ? 'Sign in to access your clinical workspace'
-                : 'Start with 5 free diagnostic credits'}
-            </p>
-          </div>
-
-          {/* Mode Toggle */}
-          <div className="relative mb-7 flex rounded-2xl border border-white/[0.06] bg-white/[0.02] p-1">
+          {/* Glassmorphic Form Container */}
+          <div className="relative rounded-[2rem] p-[1px]">
+            {/* Animated gradient border */}
             <motion.div
-              className="absolute top-1 bottom-1 rounded-xl bg-white/[0.08] border border-white/[0.08] shadow-lg"
-              layout
-              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              className="absolute inset-0 rounded-[2rem] opacity-40"
               style={{
-                left: mode === 'signin' ? '4px' : '50%',
-                width: 'calc(50% - 4px)',
+                background: 'conic-gradient(from 0deg, rgba(34,211,238,0.3), rgba(139,92,246,0.3), rgba(16,185,129,0.2), rgba(34,211,238,0.3))',
               }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
             />
-            {(['signin', 'signup'] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => { setMode(m); setError(null); }}
-                className={`relative z-10 flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
-                  mode === m ? 'text-white' : 'text-white/35 hover:text-white/55'
-                }`}
-              >
-                {m === 'signin' ? 'Sign In' : 'Sign Up'}
-              </button>
-            ))}
-          </div>
+            <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-white/[0.08] via-white/[0.02] to-white/[0.06] opacity-60" />
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <AnimatePresence mode="wait">
-              {mode === 'signup' && (
-                <motion.div
-                  key="displayName"
-                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                  animate={{ opacity: 1, height: 'auto', marginTop: 0 }}
-                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                  transition={{ duration: 0.25 }}
+            <div className="relative rounded-[2rem] bg-gradient-to-br from-[#0a0f1e]/95 via-[#080c18]/98 to-[#0a0f1e]/95 backdrop-blur-3xl p-8 md:p-9">
+              {/* Top highlight */}
+              <div className="absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-white/[0.12] to-transparent" />
+
+              {/* Welcome Text */}
+              <div className="mb-7">
+                <motion.h2
+                  className="text-2xl font-bold tracking-tight"
+                  key={mode}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
                 >
-                  <label htmlFor="displayName" className="block text-xs font-medium text-white/45 mb-2 ml-1">Full Name</label>
+                  <span className="bg-gradient-to-r from-white via-white to-white/70 bg-clip-text text-transparent">
+                    {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+                  </span>
+                </motion.h2>
+                <motion.p
+                  className="text-sm text-white/35 mt-2"
+                  key={mode + '-sub'}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.05 }}
+                >
+                  {mode === 'signin'
+                    ? 'Sign in to access your clinical workspace'
+                    : 'Start with 5 free diagnostic credits'}
+                </motion.p>
+              </div>
+
+              {/* Mode Toggle */}
+              <div className="relative mb-6 flex rounded-xl border border-white/[0.06] bg-white/[0.02] p-1">
+                <motion.div
+                  className="absolute top-1 bottom-1 rounded-lg bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border border-white/[0.08] shadow-[0_0_20px_-5px_rgba(34,211,238,0.15)]"
+                  layout
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  style={{
+                    left: mode === 'signin' ? '4px' : '50%',
+                    width: 'calc(50% - 4px)',
+                  }}
+                />
+                {(['signin', 'signup'] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => { setMode(m); setError(null); }}
+                    className={`relative z-10 flex-1 rounded-lg py-2.5 text-sm font-semibold transition-colors duration-200 ${
+                      mode === m ? 'text-white' : 'text-white/30 hover:text-white/50'
+                    }`}
+                  >
+                    {m === 'signin' ? 'Sign In' : 'Sign Up'}
+                  </button>
+                ))}
+              </div>
+
+              {/* Form */}
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <AnimatePresence mode="wait">
+                  {mode === 'signup' && (
+                    <motion.div
+                      key="displayName"
+                      initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                      animate={{ opacity: 1, height: 'auto', marginBottom: 0 }}
+                      exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      <label htmlFor="displayName" className="flex items-center gap-1.5 text-xs font-medium text-white/40 mb-2 ml-1">
+                        <svg className="w-3.5 h-3.5 text-white/25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        Full Name
+                      </label>
+                      <div className="relative group">
+                        <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-violet-500/15 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
+                        <input
+                          id="displayName"
+                          type="text"
+                          value={displayName}
+                          onChange={(e) => setDisplayName(e.target.value)}
+                          placeholder="Dr. Jane Smith"
+                          className="relative w-full rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-white/15 outline-none transition-all duration-300 focus:border-cyan-400/25 focus:bg-white/[0.05]"
+                          required
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div>
+                  <label htmlFor="email" className="flex items-center gap-1.5 text-xs font-medium text-white/40 mb-2 ml-1">
+                    <svg className="w-3.5 h-3.5 text-white/25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="M22 4l-10 8L2 4" />
+                    </svg>
+                    Email Address
+                  </label>
                   <div className="relative group">
-                    <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-cyan-500/10 via-blue-500/5 to-violet-500/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
+                    <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-violet-500/15 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
                     <input
-                      id="displayName"
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="Dr. Jane Smith"
-                      className="relative w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5 text-sm text-white placeholder-white/20 outline-none transition-all duration-300 focus:border-cyan-400/30 focus:bg-white/[0.05]"
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="doctor@clinic.com"
+                      className="relative w-full rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-white/15 outline-none transition-all duration-300 focus:border-cyan-400/25 focus:bg-white/[0.05]"
                       required
                     />
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
 
-            <div>
-              <label htmlFor="email" className="block text-xs font-medium text-white/45 mb-2 ml-1">Email Address</label>
-              <div className="relative group">
-                <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-cyan-500/10 via-blue-500/5 to-violet-500/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="doctor@clinic.com"
-                  className="relative w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5 text-sm text-white placeholder-white/20 outline-none transition-all duration-300 focus:border-cyan-400/30 focus:bg-white/[0.05]"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-xs font-medium text-white/45 mb-2 ml-1">Password</label>
-              <div className="relative group">
-                <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-cyan-500/10 via-blue-500/5 to-violet-500/10 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="relative w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5 pr-12 text-sm text-white placeholder-white/20 outline-none transition-all duration-300 focus:border-cyan-400/30 focus:bg-white/[0.05]"
-                  required
-                  minLength={6}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? (
-                    <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                <div>
+                  <label htmlFor="password" className="flex items-center gap-1.5 text-xs font-medium text-white/40 mb-2 ml-1">
+                    <svg className="w-3.5 h-3.5 text-white/25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0110 0v4" />
                     </svg>
-                  ) : (
-                    <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Error */}
-            <div aria-live="polite" className="min-h-[1px]">
-              <AnimatePresence>
-                {error && (
-                  <motion.div
-                    className="rounded-2xl border border-red-500/20 bg-red-500/[0.08] px-4 py-3 text-xs text-red-400 mt-1"
-                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                      </svg>
-                      <span>{error}</span>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Submit */}
-            <motion.button
-              type="submit"
-              disabled={loading}
-              className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-600 py-4 text-sm font-bold text-white shadow-[0_0_30px_-5px_rgba(34,211,238,0.3)] transition-all hover:shadow-[0_0_40px_-5px_rgba(34,211,238,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
-              whileHover={!loading ? { scale: 1.01 } : {}}
-              whileTap={!loading ? { scale: 0.99 } : {}}
-            >
-              {/* Shimmer */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent"
-                animate={{ x: ['-200%', '200%'] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: 'linear', repeatDelay: 1 }}
-              />
-              {/* Glow overlay on hover */}
-              <div className="absolute inset-0 bg-white/0 group-hover:bg-white/[0.05] transition-colors duration-300" />
-              <span className="relative flex items-center justify-center gap-2">
-                {loading ? (
-                  <>
-                    <motion.div
-                      className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                    Password
+                  </label>
+                  <div className="relative group">
+                    <div className="absolute -inset-[1px] rounded-xl bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-violet-500/15 opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 blur-sm" />
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="relative w-full rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 pr-11 text-sm text-white placeholder-white/15 outline-none transition-all duration-300 focus:border-cyan-400/25 focus:bg-white/[0.05]"
+                      required
+                      minLength={6}
                     />
-                    Authenticating...
-                  </>
-                ) : (
-                  <>
-                    {mode === 'signin' ? 'Sign In' : 'Create Account'}
-                    <motion.svg
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={2}
-                      stroke="currentColor"
-                      animate={{ x: [0, 3, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors duration-200 p-0.5"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </motion.svg>
-                  </>
-                )}
-              </span>
-            </motion.button>
-          </form>
+                      {showPassword ? (
+                        <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4.5 h-4.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                      ) : (
+                        <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4.5 h-4.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-7">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
-            <span className="text-xs text-white/20 uppercase tracking-widest font-medium">or</span>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+                {/* Error */}
+                <div aria-live="polite" className="min-h-[1px]">
+                  <AnimatePresence>
+                    {error && (
+                      <motion.div
+                        className="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-xs text-red-400 mt-1"
+                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                          </svg>
+                          <span>{error}</span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Submit */}
+                <motion.button
+                  type="submit"
+                  disabled={loading}
+                  className="group/btn relative w-full overflow-hidden rounded-xl py-3.5 text-sm font-bold text-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  whileHover={!loading ? { scale: 1.01 } : {}}
+                  whileTap={!loading ? { scale: 0.98 } : {}}
+                >
+                  {/* Gradient background */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-600 rounded-xl" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-500 rounded-xl opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
+                  {/* Shimmer */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+                    animate={{ x: ['-200%', '200%'] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: 'linear', repeatDelay: 1 }}
+                  />
+                  {/* Glow */}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-violet-600/20 rounded-xl blur-lg opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500 -z-10" />
+                  <span className="relative flex items-center justify-center gap-2">
+                    {loading ? (
+                      <>
+                        <motion.div
+                          className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                        />
+                        Authenticating...
+                      </>
+                    ) : (
+                      <>
+                        {mode === 'signin' ? 'Sign In' : 'Create Account'}
+                        <motion.svg
+                          className="w-4 h-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          strokeWidth={2}
+                          stroke="currentColor"
+                          animate={{ x: [0, 3, 0] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </motion.svg>
+                      </>
+                    )}
+                  </span>
+                </motion.button>
+              </form>
+
+              {/* Divider */}
+              <div className="flex items-center gap-4 my-6">
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+                <span className="text-[10px] text-white/20 uppercase tracking-[0.2em] font-medium">or continue with</span>
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+              </div>
+
+              {/* Google */}
+              <motion.button
+                onClick={handleGoogleSignIn}
+                disabled={loading}
+                className="group/google relative flex w-full items-center justify-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] py-3.5 text-sm font-medium text-white/60 transition-all duration-300 hover:bg-white/[0.05] hover:border-white/[0.12] hover:text-white/85 disabled:opacity-50 overflow-hidden"
+                whileHover={!loading ? { scale: 1.01 } : {}}
+                whileTap={!loading ? { scale: 0.98 } : {}}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/[0.03] via-transparent to-violet-500/[0.03] opacity-0 group-hover/google:opacity-100 transition-opacity duration-500" />
+                <svg className="relative" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z" fill="#4285F4" />
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z" fill="#34A853" />
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84Z" fill="#FBBC05" />
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z" fill="#EA4335" />
+                </svg>
+                <span className="relative">Continue with Google</span>
+              </motion.button>
+
+              {/* Social Proof Badges */}
+              <div className="flex items-center justify-center gap-4 mt-6 pt-5 border-t border-white/[0.04]">
+                {[
+                  { icon: '🔒', label: 'End-to-end encrypted' },
+                  { icon: '⚡', label: '<3s analysis' },
+                  { icon: '🏥', label: '50+ clinics' },
+                ].map((badge) => (
+                  <div key={badge.label} className="flex items-center gap-1.5 text-[10px] text-white/25">
+                    <span className="text-xs">{badge.icon}</span>
+                    <span>{badge.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer */}
+              <motion.p
+                className="text-center text-[11px] text-white/18 mt-5 leading-relaxed"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+              >
+                By continuing, you agree to our{' '}
+                <span className="text-white/35 hover:text-white/55 cursor-pointer transition-colors underline underline-offset-2 decoration-white/10">Terms</span>
+                {' '}&{' '}
+                <span className="text-white/35 hover:text-white/55 cursor-pointer transition-colors underline underline-offset-2 decoration-white/10">Privacy Policy</span>
+              </motion.p>
+            </div>
           </div>
-
-          {/* Google */}
-          <motion.button
-            onClick={handleGoogleSignIn}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] py-4 text-sm font-medium text-white/70 transition-all duration-300 hover:bg-white/[0.06] hover:border-white/[0.15] hover:text-white/90 disabled:opacity-50"
-            whileHover={!loading ? { scale: 1.01 } : {}}
-            whileTap={!loading ? { scale: 0.99 } : {}}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z" fill="#4285F4" />
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z" fill="#34A853" />
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84Z" fill="#FBBC05" />
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z" fill="#EA4335" />
-            </svg>
-            Continue with Google
-          </motion.button>
-
-          {/* Footer */}
-          <motion.p
-            className="text-center text-xs text-white/20 mt-8 leading-relaxed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-          >
-            By continuing, you agree to our{' '}
-            <span className="text-white/40 hover:text-white/60 cursor-pointer transition-colors">Terms</span>
-            {' '}&{' '}
-            <span className="text-white/40 hover:text-white/60 cursor-pointer transition-colors">Privacy Policy</span>
-          </motion.p>
         </motion.div>
       </div>
     </div>
