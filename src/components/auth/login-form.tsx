@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '@/lib/auth';
 import { useSearchParams } from 'next/navigation';
@@ -63,12 +63,12 @@ function TypewriterText() {
   const words = ['Predict', 'Analyze', 'Diagnose', 'Heal'];
   const [index, setIndex] = useState(0);
 
-  useState(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
     }, 2800);
     return () => clearInterval(interval);
-  });
+  }, []);
 
   return (
     <span className="inline-block min-w-[180px] text-left">
