@@ -151,18 +151,11 @@ export function ClinicalEntry() {
         },
       };
 
-      setActiveReport(initialReport);
-
       const { consumeStructuredStream } = await import('@/lib/stream-utils');
 
       const finalDiagnosticData = await consumeStructuredStream<UnifiedReportDocument['diagnosticData']>(
         response,
-        (partialData) => {
-          setActiveReport({
-            ...initialReport,
-            diagnosticData: partialData as UnifiedReportDocument['diagnosticData'],
-          });
-        }
+        () => {} // No-op: we only set the report after stream completes to avoid premature tab switch
       );
 
       setActiveReport({

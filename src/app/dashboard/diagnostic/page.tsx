@@ -27,12 +27,14 @@ function TabLoadingFallback() {
 
 export default function DiagnosticPage() {
   const { diagnosticSubTab, setDiagnosticSubTab } = useReportStore();
-  const [localTab, setLocalTab] = useState<string>(diagnosticSubTab);
-  const activeTab = localTab;
+  const [progressTab, setProgressTab] = useState(false);
+  const activeTab = progressTab ? 'progress' : diagnosticSubTab;
 
   const handleTabChange = (tab: string) => {
-    setLocalTab(tab);
-    if (tab !== 'progress') {
+    if (tab === 'progress') {
+      setProgressTab(true);
+    } else {
+      setProgressTab(false);
       setDiagnosticSubTab(tab as 'entry' | 'results' | 'symptoms' | 'trends');
     }
   };

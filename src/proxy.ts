@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const isDev = process.env.NODE_ENV === 'development';
-
 const PAGE_CSP = [
   "default-src 'self'",
-  `script-src 'self'${isDev ? " 'unsafe-eval'" : ''} 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com`,
+  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
   `style-src 'self' 'unsafe-inline'`,
-  `connect-src 'self'${isDev ? " ws: wss:" : ''} https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com`,
-  "img-src 'self' data: https://*.googleapis.com https://www.googletagmanager.com",
-  "font-src 'self' data: https://frontend-cdn.perplexity.ai",
+  `connect-src 'self' data: blob: ws: wss: https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com`,
+  "img-src 'self' data: blob: https://*.googleapis.com https://www.googletagmanager.com",
+  "font-src 'self' data: blob: https://frontend-cdn.perplexity.ai",
   "frame-src 'self' https://js.stripe.com https://*.firebaseapp.com https://api.razorpay.com",
 ].join('; ');
 
