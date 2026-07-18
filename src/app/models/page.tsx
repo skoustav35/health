@@ -49,7 +49,7 @@ export default function ModelsPage() {
           <div className="space-y-6 text-white/55 leading-relaxed">
             <p>
               Most AI diagnostic tools rely on a single general-purpose model with a medical fine-tune.
-              That approach works — until it doesn't. General models struggle with the nuance of Indian pathologies,
+              That approach works — until it doesn&apos;t. General models struggle with the nuance of Indian pathologies,
               multi-comorbidity cases, and the sheer volume of clinical conversations a real clinic generates daily.
             </p>
             <p>
@@ -60,12 +60,12 @@ export default function ModelsPage() {
               <strong className="text-cyan-300/80">Sarvam M (105B)</strong> was trained on{' '}
               <strong className="text-white/80">2 crore (20 million) manually verified clinical cases</strong> — the largest
               hand-tested Indian medical dataset ever assembled for a diagnostic model. Every case was reviewed by
-              clinical professionals, validated for accuracy, and structured for training. This isn't scraped web data
-              or synthetic generations — it's real clinical knowledge, curated at scale.
+              clinical professionals, validated for accuracy, and structured for training. This isn&apos;t scraped web data
+              or synthetic generations — it&apos;s real clinical knowledge, curated at scale.
             </p>
             <p>
               <strong className="text-violet-300/80">Snehra Ultra (~1T MoE)</strong> is something different entirely.
-              It's a <strong className="text-white/80">Mixture of Experts architecture with approximately 1 trillion total parameters</strong>,
+              It&apos;s a <strong className="text-white/80">Mixture of Experts architecture with approximately 1 trillion total parameters</strong>,
               but only <strong className="text-white/80">6.7B parameters are active per forward pass</strong>.
               This means you get the representational depth of a trillion-parameter system with the inference
               speed of a 6.7B model. And critically — it was <strong className="text-white/80">wholly trained on medical data</strong>.
