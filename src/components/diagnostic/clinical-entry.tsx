@@ -123,6 +123,8 @@ export function ClinicalEntry() {
       const reportId = response.headers.get('x-report-id');
       const reportType = response.headers.get('x-report-type') as UnifiedReportDocument['reportType'];
 
+      console.log(`[MediScan CLIENT] Response received | status=${response.status} | reportId=${reportId} | reportType=${reportType}`);
+
       if (!reportId) {
         throw new Error('Diagnostic analysis returned an incomplete report.');
       }
@@ -158,12 +160,19 @@ export function ClinicalEntry() {
         () => {} // No-op: we only set the report after stream completes to avoid premature tab switch
       );
 
+      console.log(`[MediScan CLIENT] Stream consumed | type=${typeof finalDiagnosticData} | keys=`, finalDiagnosticData ? Object.keys(finalDiagnosticData) : 'null');
+      console.log(`[MediScan CLIENT] currentDiagnoses count:`, (finalDiagnosticData as any)?.currentDiagnoses?.length ?? 'N/A');
+      console.log(`[MediScan CLIENT] futureComplications count:`, (finalDiagnosticData as any)?.futureComplications?.length ?? 'N/A');
+      console.log(`[MediScan CLIENT] essentialNeededScans count:`, (finalDiagnosticData as any)?.essentialNeededScans?.length ?? 'N/A');
+      console.log(`[MediScan CLIENT] full data preview:`, JSON.stringify(finalDiagnosticData)?.substring(0, 500));
+
       setActiveReport({
         ...initialReport,
         diagnosticData: finalDiagnosticData,
       });
 
     } catch (err) {
+      console.error('[MediScan CLIENT] Error in diagnostic flow:', err);
       setError(err instanceof Error ? err.message : 'An unexpected error occurred');
     } finally {
       setIsAnalyzing(false);

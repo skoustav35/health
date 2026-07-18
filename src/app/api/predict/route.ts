@@ -130,6 +130,7 @@ export const POST = async (request: NextRequest) => {
     async start(controller) {
       const enc = new TextEncoder();
       let finalFullText = '';
+      console.log(`[MediScan DIAG] ReadableStream.start() invoked | uid=${uid || 'unknown'}`);
       try {
         // ── Placeholder: keeps the Netlify gateway alive ──
         // IMPORTANT: Do NOT start with `[` or `{` — stripMarkdownFences()
@@ -372,6 +373,9 @@ Output ONLY the JSON object. No text before or after.`;
           }
         }
 
+        console.log(`[MediScan DIAG] AI stream complete | finalFullText length=${finalFullText.length} | logprobs=${collectedLogprobs.length} | tokens=${finalTokenCount}`);
+        console.log(`[MediScan DIAG] finalFullText preview:`, finalFullText.substring(0, 500));
+
         // ── Calculate confidence ──
         let avgConfidence = 0.0;
         if (collectedLogprobs.length > 0) {
@@ -442,6 +446,19 @@ Output ONLY the JSON object. No text before or after.`;
 
         normalizeReportPercentages(finalData);
 
+        // ── Diagnostic: log parsed data before save ──
+        console.log(`[MediScan DIAG] reportId=${reportId} tab=${tab} reportType=${reportType}`);
+        console.log(`[MediScan DIAG] finalData keys:`, Object.keys(finalData));
+        if (tab === 'D') {
+          console.log(`[MediScan DIAG] clinicData.clinicalAssessment:`, JSON.stringify((finalData as any).clinicalAssessment)?.substring(0, 300));
+        } else {
+          console.log(`[MediScan DIAG] diagnosticData.currentDiagnoses count:`, (finalData as any).currentDiagnoses?.length);
+          console.log(`[MediScan DIAG] diagnosticData.futureComplications count:`, (finalData as any).futureComplications?.length);
+          console.log(`[MediScan DIAG] diagnosticData.essentialNeededScans count:`, (finalData as any).essentialNeededScans?.length);
+          console.log(`[MediScan DIAG] diagnosticData preview:`, JSON.stringify(finalData).substring(0, 500));
+        }
+        console.log(`[MediScan DIAG] clinicId=${clinicId} uid=${uid} confidence=${avgConfidence}`);
+
         // ── Save report to Firestore ──
         const reportData: Omit<UnifiedReportDocument, 'timestamp'> & { timestamp: FieldValue } = {
           reportId,
@@ -489,6 +506,7 @@ Output ONLY the JSON object. No text before or after.`;
         });
 
         console.log(`[MediScan AI] Predict done in ${Date.now() - startTime}ms | tab=${tab} | tokens=${finalTokenCount} | confidence=${avgConfidencePercent}%`);
+        console.log(`[MediScan DIAG] Firestore save succeeded for reportId=${reportId}`);
         controller.close();
 
       } catch (e) {
@@ -499,6 +517,7 @@ Output ONLY the JSON object. No text before or after.`;
           console.warn('[MediScan AI] Stream aborted (client disconnect or timeout)');
         } else {
           console.error('[MediScan AI] Predict stream error:', e);
+          console.error('[MediStream DIAG] Error name:', e instanceof Error ? e.name : 'unknown', 'message:', e instanceof Error ? e.message : String(e));
           // Log the raw buffer so we can debug parse failures
           if (typeof finalFullText !== 'undefined' && finalFullText) {
             console.error('[MediScan AI] Raw AI output (first 500 chars):', finalFullText.substring(0, 500));
