@@ -127,11 +127,30 @@ export const POST = async (request: NextRequest) => {
       images.push({ base64: Buffer.from(buffer).toString('base64'), mimeType: file.type });
     }
 
-    // ── Verify clinic access ──
+    // ── Verify clinic access (auto-create default clinic if needed) ──
     const userDoc = await adminDb.collection('users').doc(uid).get();
-    const clinicId = userDoc.exists ? userDoc.data()?.clinicId : null;
+    let clinicId = userDoc.exists ? userDoc.data()?.clinicId : null;
+
     if (!clinicId) {
-      return withSecurityHeaders(NextResponse.json({ error: 'You must belong to a clinic to run diagnostic analyses.' }, { status: 403 }));
+      clinicId = crypto.randomUUID();
+      const userDisplayName = userDoc.data()?.displayName || userDoc.data()?.email || 'User';
+      await adminDb.runTransaction(async (t) => {
+        const clinicRef = adminDb.collection('clinics').doc(clinicId!);
+        t.set(clinicRef, {
+          clinicId: clinicId,
+          clinicName: `${userDisplayName}'s Clinic`,
+          ownerUid: uid,
+          authorizedDoctors: [uid],
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        const userRef = adminDb.collection('users').doc(uid);
+        t.set(userRef, {
+          clinicId,
+          role: 'owner',
+          updatedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+      });
+      console.log(`[MediScan DIAG] Auto-created default clinic ${clinicId} for user ${uid}`);
     }
 
     // ── Debit credits ──
