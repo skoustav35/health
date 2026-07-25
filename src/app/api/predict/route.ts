@@ -150,7 +150,7 @@ export const POST = async (request: NextRequest) => {
           updatedAt: FieldValue.serverTimestamp(),
         }, { merge: true });
       });
-      console.log(`[MediScan DIAG] Auto-created default clinic ${clinicId} for user ${uid}`);
+      // Clinic auto-created for user
     }
 
     // ── Debit credits ──
@@ -298,7 +298,7 @@ Output ONLY the JSON object. No text before or after.`;
           stream: true,
         }, { signal: aiAbortController.signal });
       } catch {
-        console.warn(`[MediScan AI] Primary model ${primaryModel} failed. Falling back to ${fallbackModel}.`);
+        // Primary AI model failed, falling back
         stream = await ai.chat.completions.create({
           model: fallbackModel,
           messages,
@@ -334,8 +334,7 @@ Output ONLY the JSON object. No text before or after.`;
 
       clearTimeout(aiTimer);
 
-      console.log(`[MediScan DIAG] AI stream complete | finalFullText length=${finalFullText.length} | logprobs=${collectedLogprobs.length} | tokens=${finalTokenCount}`);
-      console.log(`[MediScan DIAG] finalFullText preview:`, finalFullText.substring(0, 500));
+      // AI stream complete
 
       // ── Calculate confidence ──
       let avgConfidence = 0.0;
@@ -358,7 +357,7 @@ Output ONLY the JSON object. No text before or after.`;
       let finalData: GeneratedReportData | null = null;
 
       if (avgConfidence < CLINICAL_CONFIDENCE_THRESHOLD) {
-        console.warn(`[MediScan AI Core Security] Safety Circuit Breaker. Tab: ${tab} | Certainty: ${(avgConfidence * 100).toFixed(2)}% | BLOCKED`);
+        // Safety circuit breaker triggered
 
         if (tab === 'D') {
           finalData = {
@@ -404,9 +403,7 @@ Output ONLY the JSON object. No text before or after.`;
 
       normalizeReportPercentages(finalData);
 
-      console.log(`[MediScan DIAG] reportId=${reportId} tab=${tab} reportType=${reportType}`);
-      console.log(`[MediScan DIAG] finalData keys:`, Object.keys(finalData));
-      console.log(`[MediScan DIAG] clinicId=${clinicId} uid=${uid} confidence=${avgConfidence}`);
+      // Report generated successfully
 
       // ── Save report to Firestore ──
       const reportData: Omit<UnifiedReportDocument, 'timestamp'> & { timestamp: FieldValue } = {
@@ -454,7 +451,7 @@ Output ONLY the JSON object. No text before or after.`;
         imageCount: images.length,
       });
 
-      console.log(`[MediScan AI] Predict done in ${Date.now() - startTime}ms | tab=${tab} | tokens=${finalTokenCount} | confidence=${avgConfidencePercent}%`);
+      // Predict complete
 
       // ── Return JSON response (not a stream) ──
       const clientData = reportData.diagnosticData || reportData.clinicData || {};

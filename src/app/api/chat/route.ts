@@ -127,7 +127,7 @@ export const POST = withTimeout(async (request: NextRequest) => {
           updatedAt: FieldValue.serverTimestamp(),
         }, { merge: true });
       });
-      console.log(`[MediScan CHAT] Auto-created default clinic ${clinicId} for user ${uid}`);
+      // Clinic auto-created
     }
 
     const activeSessionId = sessionId || crypto.randomUUID();
@@ -246,7 +246,7 @@ CLINICAL BEHAVIOR:
             stream: true,
           });
         } catch {
-          console.warn(`[MediScan AI Chat] Primary model ${primaryModel} failed. Falling back to ${fallbackModel}.`);
+          // Primary AI model failed, falling back
           stream = await ai.chat.completions.create({
             model: fallbackModel,
             messages: [systemMsg, ...openaiMessages],

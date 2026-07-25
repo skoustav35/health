@@ -89,7 +89,7 @@ export const useCreditStore = create<CreditState>((set, get) => ({
 
     // Prevent duplicate subscriptions for the same uid
     if (window.__creditSubscriptions?.has(uid)) {
-      console.warn(`[CreditStore] Duplicate subscription detected for uid: ${uid}`);
+      // Duplicate subscription detected
     }
     window.__creditSubscriptions = new Set([...(window.__creditSubscriptions ?? []), uid]);
 

@@ -203,8 +203,7 @@ export function ClinicalEntry() {
       const reportType: UnifiedReportDocument['reportType'] = result.reportType || 'LAB_DIAGNOSTIC';
       const diagnosticData = result.data;
 
-      console.log(`[MediScan CLIENT] Response received | reportId=${reportId} | reportType=${reportType}`);
-      console.log(`[MediScan CLIENT] diagnosticData keys:`, diagnosticData ? Object.keys(diagnosticData) : 'null');
+      // Diagnostic response received
 
       if (!reportId || !diagnosticData) {
         throw new Error('Diagnostic analysis returned an incomplete report.');
