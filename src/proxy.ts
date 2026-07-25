@@ -3,12 +3,15 @@ import type { NextRequest } from 'next/server';
 
 const PAGE_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
-  `style-src 'self' 'unsafe-inline'`,
-  `connect-src 'self' data: blob: ws: wss: https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com`,
+  "script-src 'self' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline'",
+  "connect-src 'self' data: blob: ws: wss: https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com",
   "img-src 'self' data: blob: https://*.googleapis.com https://www.googletagmanager.com",
   "font-src 'self' data: blob: https://frontend-cdn.perplexity.ai",
   "frame-src 'self' https://js.stripe.com https://*.firebaseapp.com https://api.razorpay.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
 ].join('; ');
 
 const API_CSP = [
@@ -18,8 +21,30 @@ const API_CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/**
+ * Headers that enable cache poisoning when reflected back by the origin.
+ * Stripping them prevents attackers from injecting malicious responses into
+ * Vercel's edge cache via X-Forwarded-Host, X-Original-URL, etc.
+ */
+const POISON_HEADERS = [
+  'x-forwarded-host',
+  'x-original-url',
+  'x-rewrite-url',
+  'x-forwarded-for',
+  'x-host',
+  'x-real-ip',
+  'cluster-client-ip',
+  'x-client-ip',
+  'true-client-ip',
+] as const;
+
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // ── Strip cache-poisoning headers before forwarding ──
+  for (const h of POISON_HEADERS) {
+    request.headers.delete(h);
+  }
 
   const response = NextResponse.next();
 
@@ -27,11 +52,19 @@ export function proxy(request: NextRequest) {
   const isDashboard = pathname.startsWith('/dashboard');
   const isPage = !isApi && !pathname.includes('.');
 
+  // ── Global security headers on every response ──
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), interest-cohort=()');
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+
   if (isApi) {
-    // Strict CSP for API routes: no scripts, no frames, no forms
     response.headers.set('Content-Security-Policy', API_CSP);
   } else if (isPage) {
-    // CSP for page routes (unsafe-inline needed for Next.js hydration/streaming scripts)
     response.headers.set('Content-Security-Policy', PAGE_CSP);
   }
 

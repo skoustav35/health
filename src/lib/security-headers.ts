@@ -18,7 +18,14 @@ export function withSecurityHeaders(response: NextResponse): NextResponse {
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
     // Restrict browser features
-    response.headers.set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), interest-cohort=()');
+
+    // Prevent cross-origin attacks
+    response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+
+    // HSTS
+    response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 
     // Remove server information
     response.headers.delete('X-Powered-By');
@@ -37,6 +44,7 @@ export function getCorsHeaders(): Record<string, string> {
         'Access-Control-Allow-Origin': allowedOrigin,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Allow-Credentials': 'true',
         'Access-Control-Max-Age': '86400', // 24 hours
     };
 }

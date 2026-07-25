@@ -40,7 +40,7 @@ export function safeRedirect(url: string, fallback: string = '/dashboard'): void
   if (isSafeRedirectUrl(url)) {
     window.location.assign(url);
   } else {
-    console.warn('[MediScan] Blocked unsafe redirect to:', url);
+    // Unsafe redirect blocked
     window.location.assign(fallback);
   }
 }

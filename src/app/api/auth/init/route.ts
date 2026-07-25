@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
 
           // Prevent self-referral: user cannot use their own code
           if (referrerUid === uid) {
-            console.log(`Self-referral attempt blocked for user ${uid}`);
+            // Self-referral blocked
           } else {
             // Check referral cap (max 20 per user)
             const referralCountSnap = await adminDb.collection('users')
@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
               .count()
               .get();
             if (referralCountSnap.data().count >= 20) {
-              console.log(`Referral cap reached for referrer ${referrerUid}`);
+              // Referral cap reached
             } else {
               // Referrer gets 5 credits
               await addCredits(referrerUid, 5, `referral_${uid}`);
