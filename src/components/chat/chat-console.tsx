@@ -10,13 +10,14 @@ import { ChatActionFlag, SOAPNote, CREDIT_COSTS } from '@/types';
 import { SOAPModal } from './soap-modal';
 import { ChatInputDock } from './chat-input-dock';
 import { ChatMessageRow } from './chat-message-row';
-import { ChatSessionBar } from './chat-session-bar';
+import { ChatHeader } from './chat-header';
 import { ChatEmptyState } from './chat-empty-state';
 import { TypingIndicator } from './typing-indicator';
 import { ImageLightbox } from './image-lightbox';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { useFillViewport } from '@/hooks/use-fill-viewport';
 import { jumpPillVariant } from '@/lib/animations';
+import { IconAlert, IconClose, IconArrowDown, IconImage } from './chat-icons';
 import { readAttachment, validateAttachment } from '@/lib/chat-attachment';
 import { auth } from '@/lib/firebase';
 
@@ -253,28 +254,13 @@ export function ChatConsole() {
     <div
       ref={shellRef}
       style={shellHeight ? { height: shellHeight } : undefined}
-      className="relative flex min-h-[520px] flex-col gap-3"
+      className="relative flex min-h-[520px] flex-col gap-2.5"
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      {/* Compliance banner */}
-      <motion.div
-        className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-2.5 backdrop-blur-xl"
-        initial={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        role="note"
-      >
-        <span className="text-sm text-amber-400" aria-hidden>⚕️</span>
-        <p className="text-[11px] font-medium leading-relaxed tracking-wide text-amber-400/80">
-          Clinical Simulation Workspace — educational tool only. All output requires licensed
-          clinical verification.
-        </p>
-      </motion.div>
-
-      <ChatSessionBar
+      <ChatHeader
         sessionExpiresAt={sessionExpiresAt}
         isPermanent={isPermanent}
         hasSession={!!activeSessionId}
@@ -282,39 +268,11 @@ export function ChatConsole() {
         credits={credits}
         savingPermanent={savingPermanent}
         isExporting={isExporting}
+        isSending={isSending}
         onSavePermanent={handleSavePermanent}
         onExportSOAP={handleExportSOAP}
         onNewSession={handleNewSession}
       />
-
-      {/* Errors */}
-      <AnimatePresence initial={false}>
-        {error && (
-          <motion.div
-            className="flex flex-shrink-0 items-start gap-2.5 overflow-hidden rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-2.5 text-sm text-red-300 backdrop-blur-sm"
-            initial={{ opacity: 0, height: 0, y: -6 }}
-            animate={{ opacity: 1, height: 'auto', y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -6 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            role="alert"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-0.5 shrink-0">
-              <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span className="min-w-0 flex-1 text-[13px] leading-relaxed">{error}</span>
-            <button
-              type="button"
-              onClick={() => setError(null)}
-              aria-label="Dismiss error"
-              className="-mr-1 flex h-6 w-6 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-md text-red-400/60 outline-none transition-colors hover:bg-red-500/15 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-red-400/60"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Transcript */}
       <div className="relative min-h-0 flex-1">
@@ -325,7 +283,7 @@ export function ChatConsole() {
           aria-live="polite"
           aria-relevant="additions text"
           aria-label="Clinical chat transcript"
-          className="chat-scroll chat-container-bg h-full overflow-y-auto overscroll-contain rounded-3xl border border-white/[0.1] bg-slate-950/80 p-4 shadow-[0_8px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:p-6"
+          className="chat-scroll chat-container-bg h-full overflow-y-auto overscroll-contain rounded-2xl border border-white/[0.07] bg-slate-950/60 px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_8px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:px-6"
         >
           <div ref={contentRef} className="flex min-h-full flex-col">
           {messages.length === 0 ? (
@@ -379,8 +337,36 @@ export function ChatConsole() {
           </div>
         </div>
 
+        {/* Error toast — floats so appearing/dismissing never reflows the transcript */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              className="absolute inset-x-3 bottom-3 z-30 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-950/85 px-3.5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:inset-x-4"
+              initial={{ opacity: 0, y: 14, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              role="alert"
+            >
+              <IconAlert size={15} className="mt-px shrink-0 text-red-400" />
+              <span className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-red-200/90">
+                {error}
+              </span>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                aria-label="Dismiss error"
+                className="-mr-0.5 flex h-6 w-6 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-md text-red-300/50 outline-none transition-colors hover:bg-red-500/20 hover:text-red-200 focus-visible:ring-2 focus-visible:ring-red-400/60"
+              >
+                <IconClose size={12} strokeWidth={2.4} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Top fade mask */}
-        <div className="pointer-events-none absolute inset-x-3 top-0 h-8 rounded-t-3xl bg-gradient-to-b from-slate-950/90 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-px top-px h-10 rounded-t-[15px] bg-gradient-to-b from-slate-950 via-slate-950/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-px bottom-px h-8 rounded-b-[15px] bg-gradient-to-t from-slate-950/90 to-transparent" />
 
         {/* Jump to latest */}
         <AnimatePresence>
@@ -396,21 +382,12 @@ export function ChatConsole() {
               whileHover={{ y: -2, borderColor: 'rgba(34,211,238,0.6)' }}
               whileTap={{ scale: 0.95 }}
             >
-              <motion.svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <motion.span
                 animate={{ y: [0, 2, 0] }}
                 transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
               >
-                <line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" />
-              </motion.svg>
+                <IconArrowDown size={13} strokeWidth={2.3} />
+              </motion.span>
               {unreadCount > 0 ? `${unreadCount} new message${unreadCount === 1 ? '' : 's'}` : 'Jump to latest'}
             </motion.button>
           )}
@@ -420,18 +397,18 @@ export function ChatConsole() {
         <AnimatePresence>
           {isDragging && (
             <motion.div
-              className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-cyan-400/50 bg-slate-950/70 backdrop-blur-md"
+              className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-cyan-400/50 bg-slate-950/70 backdrop-blur-md"
               initial={{ opacity: 0, scale: 0.99 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.99 }}
               transition={{ duration: 0.16 }}
             >
               <motion.div
-                className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-3xl"
+                className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-300"
                 animate={{ y: [0, -8, 0], scale: [1, 1.06, 1] }}
                 transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
               >
-                🖼️
+                <IconImage size={28} />
               </motion.div>
               <p className="mt-4 text-sm font-bold text-cyan-200">Drop image to attach</p>
               <p className="mt-1 text-xs text-white/40">JPEG, PNG or WebP · up to 10 MB</p>

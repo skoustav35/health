@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { IconStethoscope } from './chat-icons';
 
 const PHASES = [
   'Reading your case notes',
@@ -40,8 +41,8 @@ export function TypingIndicator({ hasAttachment = false }: { hasAttachment?: boo
             animate={{ scale: [1, 1.5], opacity: [0.6, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
           />
-          <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-violet-500/25 text-[11px]">
-            🧬
+          <span className="relative flex h-6 w-6 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/20 text-violet-300">
+            <IconStethoscope size={12} />
           </span>
         </span>
 

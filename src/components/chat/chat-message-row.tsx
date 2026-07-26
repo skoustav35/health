@@ -6,6 +6,7 @@ import { ChatMessage } from '@/types';
 import { MarkdownRenderer } from './markdown-renderer';
 import { EvidenceDrawer } from './evidence-drawer';
 import { chatRowVariant, messageActionsVariant } from '@/lib/animations';
+import { IconCopy, IconCheck, IconRefresh, IconStethoscope, IconImage } from './chat-icons';
 
 function formatTime(ts: number): string {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -38,45 +39,26 @@ function CopyButton({ text, tone }: { text: string; tone: 'cyan' | 'violet' }) {
     >
       <AnimatePresence mode="wait" initial={false}>
         {copied ? (
-          <motion.svg
+          <motion.span
             key="done"
-            xmlns="http://www.w3.org/2000/svg"
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
             className="text-emerald-400"
             initial={{ scale: 0, rotate: -60, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 500, damping: 18 }}
           >
-            <polyline points="20 6 9 17 4 12" />
-          </motion.svg>
+            <IconCheck size={13} strokeWidth={2.4} />
+          </motion.span>
         ) : (
-          <motion.svg
+          <motion.span
             key="copy"
-            xmlns="http://www.w3.org/2000/svg"
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
             transition={{ duration: 0.12 }}
           >
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </motion.svg>
+            <IconCopy size={13} />
+          </motion.span>
         )}
       </AnimatePresence>
     </motion.button>
@@ -153,8 +135,8 @@ export const ChatMessageRow = memo(function ChatMessageRow({
                         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition-opacity group-hover/row:opacity-100" />
                       </>
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center bg-white/[0.05] text-lg">
-                        📎
+                      <span className="flex h-full w-full items-center justify-center bg-white/[0.05] text-white/35">
+                        <IconImage size={20} />
                       </span>
                     )}
                   </motion.button>
@@ -174,8 +156,8 @@ export const ChatMessageRow = memo(function ChatMessageRow({
           <div className="chat-bubble-ai">
             {!isGrouped && (
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-500/20 text-[10px]">
-                  🧬
+                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/15 text-violet-300">
+                  <IconStethoscope size={11} />
                 </span>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-300/70">
                   MediScan AI
@@ -237,20 +219,7 @@ export const ChatMessageRow = memo(function ChatMessageRow({
                 whileHover={{ scale: 1.1, rotate: -25 }}
                 whileTap={{ scale: 0.9 }}
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
+                <IconRefresh size={13} />
               </motion.button>
             )}
           </motion.div>

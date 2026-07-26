@@ -727,6 +727,122 @@ textarea:focus {
   background-clip: content-box;
 }
 
+/* ============================================
+   CHAT — Header chrome & buttons
+   ============================================ */
+.chat-header {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Shared ghost button (header actions) */
+.chat-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  outline: none;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.chat-btn-ghost:hover:not(:disabled) {
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.chat-btn-ghost:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+.chat-btn-ghost:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Primary action (SOAP export) */
+.chat-btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.28);
+  outline: none;
+  transition: box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.chat-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 22px rgba(139, 92, 246, 0.42);
+}
+
+.chat-btn-primary:focus-visible {
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.7);
+}
+
+.chat-btn-primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Sweeping sheen on the primary action */
+.chat-btn-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: chat-sheen 3.4s ease-in-out infinite;
+  animation-delay: 1s;
+  pointer-events: none;
+}
+
+@keyframes chat-sheen {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ============================================
+   CHAT — Starter cards (empty state)
+   ============================================ */
+.starter-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.starter-card:hover {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.starter-card:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
 /* Keyboard hint chips used across the chat composer + empty state */
 .kbd-hint {
   display: inline-block;

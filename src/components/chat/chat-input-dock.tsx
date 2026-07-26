@@ -15,6 +15,7 @@ import {
   readAttachment,
   validateAttachment,
 } from '@/lib/chat-attachment';
+import { IconPaperclip, IconMic, IconSend, IconClose } from './chat-icons';
 
 function generateId(): string {
   return `msg_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
@@ -449,9 +450,7 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
               whileHover={{ scale: 1.12, backgroundColor: 'rgba(239,68,68,0.2)', color: 'rgb(248,113,113)' }}
               whileTap={{ scale: 0.9 }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <IconClose size={12} strokeWidth={2.4} />
             </motion.button>
           </motion.div>
         )}
@@ -482,9 +481,7 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
           aria-label="Attach an image"
           title="Attach an image (or paste from clipboard)"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-          </svg>
+          <IconPaperclip size={17} />
         </motion.button>
 
         <motion.button
@@ -509,11 +506,7 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
               aria-hidden
             />
           )}
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" x2="12" y1="19" y2="22" />
-          </svg>
+          <IconMic size={17} />
         </motion.button>
 
         <div className="relative flex min-w-0 flex-1 flex-col">
@@ -585,25 +578,15 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
                 exit={{ opacity: 0, scale: 0.6 }}
               />
             ) : (
-              <motion.svg
+              <motion.span
                 key="send"
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
                 initial={{ opacity: 0, scale: 0.6, rotate: -30 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 exit={{ opacity: 0, scale: 0.6 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 26 }}
               >
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </motion.svg>
+                <IconSend size={16} strokeWidth={2} />
+              </motion.span>
             )}
           </AnimatePresence>
         </motion.button>
