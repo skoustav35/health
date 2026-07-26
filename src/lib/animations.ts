@@ -534,3 +534,93 @@ export const reportRowHover = {
   backgroundColor: 'rgba(255, 255, 255, 0.05)',
   transition: { type: 'spring' as const, stiffness: 400, damping: 25 },
 };
+
+// ============================================
+// CHAT — Message Row Entrance (direction aware)
+// ============================================
+export const chatRowVariant: Variants = {
+  initial: (fromUser: boolean) => ({
+    opacity: 0,
+    y: 14,
+    x: fromUser ? 16 : -16,
+    scale: 0.985,
+  }),
+  animate: {
+    opacity: 1,
+    y: 0,
+    x: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 },
+  },
+  exit: {
+    opacity: 0,
+    y: -8,
+    scale: 0.98,
+    transition: { duration: 0.16 },
+  },
+};
+
+// ============================================
+// CHAT — Hover Action Toolbar
+// ============================================
+export const messageActionsVariant: Variants = {
+  hidden: { opacity: 0, y: 4, scale: 0.94 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 500, damping: 30 },
+  },
+};
+
+// ============================================
+// CHAT — Jump-to-latest Pill
+// ============================================
+export const jumpPillVariant: Variants = {
+  initial: { opacity: 0, y: 12, scale: 0.9 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 460, damping: 28 },
+  },
+  exit: { opacity: 0, y: 8, scale: 0.92, transition: { duration: 0.15 } },
+};
+
+// ============================================
+// CHAT — Composer Focus / Drag States
+// ============================================
+export const composerVariant: Variants = {
+  idle: {
+    borderColor: 'rgba(255,255,255,0.10)',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.30)',
+  },
+  focus: {
+    borderColor: 'rgba(34,211,238,0.42)',
+    boxShadow: '0 12px 44px rgba(0,0,0,0.38), 0 0 34px rgba(34,211,238,0.14)',
+    transition: { type: 'spring', stiffness: 320, damping: 30 },
+  },
+  drag: {
+    borderColor: 'rgba(34,211,238,0.75)',
+    boxShadow: '0 12px 48px rgba(0,0,0,0.40), 0 0 46px rgba(34,211,238,0.28)',
+    transition: { type: 'spring', stiffness: 320, damping: 26 },
+  },
+};
+
+// ============================================
+// CHAT — Starter Card Grid
+// ============================================
+export const starterGridVariant: Variants = {
+  initial: {},
+  animate: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } },
+};
+
+export const starterCardVariant: Variants = {
+  initial: { opacity: 0, y: 18, filter: 'blur(6px)' },
+  animate: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { type: 'spring', stiffness: 300, damping: 26 },
+  },
+};
