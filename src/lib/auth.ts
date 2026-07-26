@@ -3,6 +3,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
   signOut as firebaseSignOut,
   updateProfile,
@@ -13,6 +15,64 @@ import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { UserDocument } from '@/types';
 
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+const GOOGLE_REDIRECT_PENDING_KEY = 'mediscan_google_redirect_pending';
+const GOOGLE_REDIRECT_FALLBACK_ERRORS = new Set([
+  'auth/popup-blocked',
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+]);
+
+function getAuthErrorCode(error: unknown): string | null {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+  }
+  return null;
+}
+
+function formatGoogleAuthError(error: unknown): Error {
+  const code = getAuthErrorCode(error);
+
+  if (code === 'auth/unauthorized-domain') {
+    const host = typeof window !== 'undefined' ? window.location.host : 'this domain';
+    return new Error(
+      `Google sign-in is not enabled for ${host}. Add this domain in Firebase Authentication → Settings → Authorized domains.`
+    );
+  }
+
+  if (code === 'auth/operation-not-supported-in-this-environment') {
+    return new Error('Google sign-in is not supported in this browser context. Please open the app in a regular browser tab.');
+  }
+
+  if (code === 'auth/web-storage-unsupported') {
+    return new Error('Google sign-in requires browser storage. Please enable cookies/local storage and try again.');
+  }
+
+  if (error instanceof Error && error.message) {
+    return error;
+  }
+
+  return new Error('Google sign-in failed. Please try again.');
+}
+
+function markGoogleRedirectPending(): void {
+  if (typeof window !== 'undefined') {
+    sessionStorage.setItem(GOOGLE_REDIRECT_PENDING_KEY, '1');
+  }
+}
+
+function clearGoogleRedirectPending(): void {
+  if (typeof window !== 'undefined') {
+    sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY);
+  }
+}
+
+export function isGoogleRedirectPending(): boolean {
+  if (typeof window === 'undefined') return false;
+  return sessionStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === '1';
+}
 
 async function createUserDocument(
   uid: string,
@@ -50,7 +110,7 @@ async function initializeCredits(user: User, referralCode: string | null): Promi
       'Content-Type': 'application/json',
       Authorization: `Bearer ${idToken}`,
     },
-    body
+    body,
   });
 
   if (!response.ok) {
@@ -79,7 +139,7 @@ export async function ensureUserInitialized(
     user.email || '',
     user.displayName || fallbackDisplayName
   );
-  
+
   const referralCode = typeof window !== 'undefined' ? sessionStorage.getItem('mediscan_referral_code') : null;
   await initializeCredits(user, referralCode);
 }
@@ -104,10 +164,39 @@ export async function signInWithEmail(
   return credential;
 }
 
-export async function signInWithGoogle(): Promise<UserCredential> {
-  const credential = await signInWithPopup(auth, googleProvider);
-  await ensureUserInitialized(credential.user);
-  return credential;
+export async function completeGoogleRedirectSignIn(): Promise<UserCredential | null> {
+  try {
+    const credential = await getRedirectResult(auth);
+    clearGoogleRedirectPending();
+
+    if (credential?.user) {
+      await ensureUserInitialized(credential.user);
+    }
+
+    return credential;
+  } catch (error) {
+    clearGoogleRedirectPending();
+    throw formatGoogleAuthError(error);
+  }
+}
+
+export async function signInWithGoogle(): Promise<UserCredential | null> {
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    clearGoogleRedirectPending();
+    await ensureUserInitialized(credential.user);
+    return credential;
+  } catch (error) {
+    const code = getAuthErrorCode(error);
+
+    if (code && GOOGLE_REDIRECT_FALLBACK_ERRORS.has(code)) {
+      markGoogleRedirectPending();
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+
+    throw formatGoogleAuthError(error);
+  }
 }
 
 export async function signOut(): Promise<void> {
