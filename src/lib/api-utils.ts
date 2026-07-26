@@ -64,24 +64,43 @@ export function handleApiError(error: unknown): NextResponse {
   ));
 }
 
+function toOrigin(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+function allowedOriginsForRequest(request: NextRequest): Set<string> {
+  const origins = new Set<string>();
+
+  const configuredOrigin = toOrigin(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000');
+  const requestOrigin = toOrigin(request.nextUrl.origin);
+
+  if (configuredOrigin) origins.add(configuredOrigin);
+  if (requestOrigin) origins.add(requestOrigin);
+
+  return origins;
+}
+
 export function validateOrigin(request: NextRequest): boolean {
   const origin = request.headers.get('origin');
   const referer = request.headers.get('referer');
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const allowedOrigin = new URL(appUrl).origin;
+  const allowedOrigins = allowedOriginsForRequest(request);
 
-  if (origin && origin !== allowedOrigin) return false;
-  if (!origin && referer) {
-    try {
-      return new URL(referer).origin === allowedOrigin;
-    } catch {
-      return false;
-    }
+  if (origin) {
+    return allowedOrigins.has(origin);
   }
-  
-  if (!origin && !referer) {
-    const fetchSite = request.headers.get('sec-fetch-site');
-    if (fetchSite === 'cross-site') return false;
+
+  if (referer) {
+    const refererOrigin = toOrigin(referer);
+    return refererOrigin ? allowedOrigins.has(refererOrigin) : false;
   }
-  return true; // Allow same-origin (no origin header) and server-side calls
+
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite === 'cross-site') return false;
+
+  return true; // Allow same-origin/browser-internal requests with no origin header.
 }

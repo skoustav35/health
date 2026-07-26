@@ -54,7 +54,19 @@ async function initializeCredits(user: User, referralCode: string | null): Promi
   });
 
   if (!response.ok) {
-    throw new Error(`Credit initialization failed with status ${response.status}`);
+    let detail = '';
+    try {
+      const payload = await response.json() as { error?: string; message?: string };
+      detail = payload.message || payload.error || '';
+    } catch {
+      // Ignore non-JSON error bodies and fall back to status code only.
+    }
+
+    throw new Error(
+      detail
+        ? `Credit initialization failed: ${detail}`
+        : `Credit initialization failed with status ${response.status}`
+    );
   }
 }
 
