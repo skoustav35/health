@@ -156,7 +156,7 @@ export const POST = async (request: NextRequest) => {
     // ── Debit credits ──
     const debitResult = await debitCredits(uid, 1);
     if (!debitResult.success) {
-      return withSecurityHeaders(NextResponse.json({ error: `You need at least 1 credit. Current balance: ${debitResult.balance}.` }, { status: 402 }));
+      return withSecurityHeaders(NextResponse.json({ error: 'Insufficient credits. Please purchase more credits to continue.' }, { status: 402 }));
     }
 
     // ── Build system prompt ──
@@ -487,7 +487,14 @@ Output ONLY the JSON object. No text before or after.`;
       : message.includes('clinic') ? 403
       : 500;
 
-    return withSecurityHeaders(NextResponse.json({ error: message }, { status }));
+    // Sanitize error message - never expose internal details to client
+    const safeMessage = status === 402
+      ? 'Insufficient credits. Please purchase more credits to continue.'
+      : status === 403
+        ? 'You do not have access to this clinic.'
+        : 'An error occurred while generating your report. Please try again.';
+
+    return withSecurityHeaders(NextResponse.json({ error: safeMessage }, { status }));
   }
 };
 

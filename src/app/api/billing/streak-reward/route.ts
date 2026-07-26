@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { addCredits } from '@/lib/credits';
 import { withSecurityHeaders, handleCorsPreflight } from '@/lib/security-headers';
-import { validateOrigin } from '@/lib/api-utils';
+import { validateOrigin, rateLimitByUser } from '@/lib/api-utils';
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,6 +23,9 @@ export async function GET(request: NextRequest) {
     } catch {
       return withSecurityHeaders(NextResponse.json({ error: 'Invalid token' }, { status: 401 }));
     }
+
+    const rateLimitResponse = await rateLimitByUser(uid, 'streak-reward', 15);
+    if (rateLimitResponse) return rateLimitResponse;
 
     const userRef = adminDb.collection('users').doc(uid);
     const doc = await userRef.get();
@@ -61,6 +64,9 @@ export async function POST(request: NextRequest) {
     } catch {
       return withSecurityHeaders(NextResponse.json({ error: 'Invalid token' }, { status: 401 }));
     }
+
+    const rateLimitResponse = await rateLimitByUser(uid, 'streak-reward-claim', 10);
+    if (rateLimitResponse) return rateLimitResponse;
 
     const userRef = adminDb.collection('users').doc(uid);
 

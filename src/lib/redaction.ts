@@ -7,8 +7,12 @@ export function redactPII(text: string): string {
   const aadhaarRegex = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g;
   redacted = redacted.replace(aadhaarRegex, '[REDACTED_AADHAAR]');
 
-  // Mask PAN Numbers (Indian Permanent Account Number: ABCDE1234F)
-  const panRegex = /\b[A-Z]{5}\d{4}[A-Z]\b/g;
+  // Also match unformatted 12-digit sequences (word boundaries ensure exact 12 digits)
+  const aadhaarUnformattedRegex = /\b\d{12}\b/g;
+  redacted = redacted.replace(aadhaarUnformattedRegex, '[REDACTED_AADHAAR]');
+
+  // Mask PAN Numbers (Indian Permanent Account Number: ABCDE1234F, case-insensitive)
+  const panRegex = /\b[A-Za-z]{5}\d{4}[A-Za-z]\b/g;
   redacted = redacted.replace(panRegex, '[REDACTED_PAN]');
 
   // Mask Indian Phone Numbers (+91, 10-digit, starting with 6-9)

@@ -5,12 +5,14 @@ import { User, onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { ensureUserInitialized } from '@/lib/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { UserDocument } from '@/types';
+import { UserDocument, SubscriptionTier } from '@/types';
+import { getEffectiveTier } from '@/lib/subscription';
 
 interface AuthState {
   user: User | null;
   dbUser: UserDocument | null;
   loading: boolean;
+  subscriptionTier: SubscriptionTier;
   setUser: (user: User | null) => void;
   setDbUser: (dbUser: UserDocument | null) => void;
   setLoading: (loading: boolean) => void;
@@ -25,8 +27,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   dbUser: null,
   loading: true,
+  subscriptionTier: 'free' as SubscriptionTier,
   setUser: (user) => set({ user, loading: false }),
-  setDbUser: (dbUser) => set({ dbUser }),
+  setDbUser: (dbUser) => set({
+    dbUser,
+    subscriptionTier: dbUser
+      ? getEffectiveTier(dbUser.subscriptionTier, dbUser.subscriptionExpiresAt)
+      : 'free',
+  }),
   setLoading: (loading) => set({ loading }),
   refreshDbUser: async () => {
     const { user } = useAuthStore.getState();
@@ -34,7 +42,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       try {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         if (userDoc.exists()) {
-          set({ dbUser: userDoc.data() as UserDocument });
+          const dbUser = userDoc.data() as UserDocument;
+          set({
+            dbUser,
+            subscriptionTier: getEffectiveTier(dbUser.subscriptionTier, dbUser.subscriptionExpiresAt),
+          });
         }
       } catch (e) {
         console.error("Failed to refresh dbUser:", e);
@@ -56,7 +68,14 @@ export const useAuthStore = create<AuthState>((set) => ({
           } catch (e) {
             console.warn("Firestore user doc fetch failed (non-blocking):", e);
           }
-          set({ user, dbUser, loading: false });
+          set({
+            user,
+            dbUser,
+            subscriptionTier: dbUser
+              ? getEffectiveTier(dbUser.subscriptionTier, dbUser.subscriptionExpiresAt)
+              : 'free',
+            loading: false,
+          });
 
           // Fire-and-forget: ensure doc + credits exist (already done on login, this is just a safety net)
           if (!_initializedUids.has(user.uid)) {

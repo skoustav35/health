@@ -40,8 +40,8 @@ export async function checkRateLimit(config: RateLimitConfig): Promise<RateLimit
       return { tokens, lastRefill: now };
     });
   } catch {
-    console.warn('[RateLimit] RTDB unavailable, failing open');
-    return { success: true, remaining: maxTokens };
+    console.warn('[RateLimit] RTDB unavailable, failing closed');
+    return { success: false, remaining: 0, retryAfterMs: 5000 };
   }
 
   if (!result.committed) {
@@ -53,8 +53,8 @@ export async function checkRateLimit(config: RateLimitConfig): Promise<RateLimit
         return { success: false, remaining: 0, retryAfterMs };
       }
     } catch {
-      console.warn('[RateLimit] RTDB get failed after aborted transaction, failing open');
-      return { success: true, remaining: maxTokens };
+      console.warn('[RateLimit] RTDB get failed after aborted transaction, failing closed');
+      return { success: false, remaining: 0, retryAfterMs: 5000 };
     }
     return { success: false, remaining: 0, retryAfterMs: 1000 };
   }

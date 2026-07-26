@@ -166,7 +166,17 @@ export const HealthTrends = () => {
           );
         })}
       </div>
-      
+
+      {/* Premium: Full Health Trends & Predictions */}
+      <a
+        href="/dashboard/premium?feature=health-trends"
+        className="flex items-center justify-center gap-2 py-3 rounded-xl border border-cyan-500/20 bg-gradient-to-r from-cyan-500/5 to-violet-500/5 text-sm text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 transition-all"
+      >
+        <span>📈</span>
+        <span>Full AI Predictions & 90-Day Forecast</span>
+        <span className="text-[10px] text-white/30">→</span>
+      </a>
+
       {/* Connect Wearables CTA */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
