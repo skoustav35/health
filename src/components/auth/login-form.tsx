@@ -627,6 +627,7 @@ export function LoginForm() {
 
               {/* Google */}
               <motion.button
+                type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
                 className="group/google relative flex w-full items-center justify-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] py-3.5 text-sm font-medium text-white/60 transition-all duration-300 hover:bg-white/[0.05] hover:border-white/[0.12] hover:text-white/85 disabled:opacity-50 overflow-hidden"
