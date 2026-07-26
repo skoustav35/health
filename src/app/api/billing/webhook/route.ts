@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { adminDb } from '@/lib/firebase-admin';
 import { addCredits } from '@/lib/credits';
 import { withSecurityHeaders } from '@/lib/security-headers';
+import { checkRateLimit } from '@/lib/rate-limit';
 import Stripe from 'stripe';
 
 // Disable body parsing for raw body access
@@ -10,6 +11,13 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit: 100 webhook deliveries per minute per IP
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const rl = await checkRateLimit({ maxTokens: 100, refillRate: 1.67, identifier: `stripe_webhook_${ip}` });
+    if (!rl.success) {
+      return withSecurityHeaders(NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 }));
+    }
+
     const body = await request.text();
     const signature = request.headers.get('stripe-signature');
 

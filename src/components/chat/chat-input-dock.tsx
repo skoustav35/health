@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChatStore } from '@/store/chat-store';
 import { useAuthStore } from '@/store/auth-store';
@@ -56,8 +56,16 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const chips = attachment ? attachmentChips : defaultChips;
+
+  // Cleanup abort controller on unmount
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const processFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -151,6 +159,11 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
         const token = await auth.currentUser?.getIdToken();
         if (!token) throw new Error('Not authenticated');
 
+        // Create fresh abort controller for this request
+        abortControllerRef.current?.abort();
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         const body: Record<string, unknown> = {
           message: text,
           sessionId: activeSessionId,
@@ -174,6 +187,7 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(body),
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -232,11 +246,14 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
           }));
         }
       } catch (err) {
+        // Don't show error or rollback state if user navigated away
+        if (err instanceof DOMException && err.name === 'AbortError') return;
         setMessages(useChatStore.getState().messages.filter(m => m.id !== userMessage.id));
         setInputValue(text);
         setAttachment(sentAttachment);
         setError(err instanceof Error ? err.message : 'An unexpected error occurred.');
       } finally {
+        abortControllerRef.current = null;
         setIsSending(false);
       }
     },
@@ -246,12 +263,15 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
     ],
   );
 
+  const sendMessageRef = useRef(sendMessage);
+  sendMessageRef.current = sendMessage;
+
   const handleChipClick = useCallback(
     (chip: string) => {
       setInputValue(chip);
-      setTimeout(() => sendMessage(chip), 150);
+      setTimeout(() => sendMessageRef.current(chip), 150);
     },
-    [sendMessage],
+    [],
   );
 
   const toggleRecording = useCallback(() => {

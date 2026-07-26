@@ -67,13 +67,28 @@ const CLINICAL_CONFIDENCE_THRESHOLD = 0.85;
 export const POST = async (request: NextRequest) => {
   const startTime = Date.now();
 
+  // Track client disconnect to avoid wasting AI credits on abandoned requests
+  const abortSignal = request.signal;
+  let aborted = false;
+  const onAbort = () => { aborted = true; };
+  if (abortSignal) {
+    if (abortSignal.aborted) aborted = true;
+    else abortSignal.addEventListener('abort', onAbort, { once: true });
+  }
+
+  const cleanup = () => {
+    if (abortSignal) abortSignal.removeEventListener('abort', onAbort);
+  };
+
   if (!validateOrigin(request)) {
+    cleanup();
     return withSecurityHeaders(NextResponse.json({ error: 'Forbidden', message: 'Invalid origin' }, { status: 403 }));
   }
 
   const ai = createAIClient();
   const authHeader = request.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
+    cleanup();
     return withSecurityHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
   }
   const idToken = authHeader.split('Bearer ')[1];
@@ -82,11 +97,17 @@ export const POST = async (request: NextRequest) => {
     const decodedToken = await adminAuth.verifyIdToken(idToken);
     uid = decodedToken.uid;
   } catch {
+    cleanup();
     return withSecurityHeaders(NextResponse.json({ error: 'Invalid token' }, { status: 401 }));
   }
 
   const rateLimitResponse = await rateLimitByUser(uid, 'predict', 10);
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse) { cleanup(); return rateLimitResponse; }
+
+  if (aborted) {
+    cleanup();
+    return withSecurityHeaders(NextResponse.json({ error: 'ClientDisconnected' }, { status: 408 }));
+  }
 
   const reportId = crypto.randomUUID();
 
@@ -153,9 +174,16 @@ export const POST = async (request: NextRequest) => {
       // Clinic auto-created for user
     }
 
+    // Check client disconnect after clinic creation
+    if (aborted) {
+      cleanup();
+      return withSecurityHeaders(NextResponse.json({ error: 'ClientDisconnected' }, { status: 408 }));
+    }
+
     // ── Debit credits ──
     const debitResult = await debitCredits(uid, 1);
     if (!debitResult.success) {
+      cleanup();
       return withSecurityHeaders(NextResponse.json({ error: `You need at least 1 credit. Current balance: ${debitResult.balance}.` }, { status: 402 }));
     }
 
@@ -280,6 +308,14 @@ Output ONLY the JSON object. No text before or after.`;
       { role: 'system', content: systemInstruction },
       { role: 'user', content: userContent }
     ];
+
+    // Check client disconnect before expensive AI call
+    if (aborted) {
+      // Refund debited credits on disconnect
+      try { await addCredits(uid, 1, `refund_predict_abort_${reportId}`); } catch { /* best effort */ }
+      cleanup();
+      return withSecurityHeaders(NextResponse.json({ error: 'ClientDisconnected' }, { status: 408 }));
+    }
 
     // ── Call AI ──
     const primaryModel = process.env.AI_MODEL || 'big-pickle';
@@ -454,6 +490,7 @@ Output ONLY the JSON object. No text before or after.`;
       // Predict complete
 
       // ── Return JSON response (not a stream) ──
+      cleanup();
       const clientData = reportData.diagnosticData || reportData.clinicData || {};
       return withSecurityHeaders(NextResponse.json({
         reportId,
@@ -482,6 +519,7 @@ Output ONLY the JSON object. No text before or after.`;
       console.error('Failed to refund credits:', err);
     }
 
+    cleanup();
     const message = e instanceof Error ? e.message : 'An unexpected error occurred';
     const status = message.includes('credit') ? 402
       : message.includes('clinic') ? 403

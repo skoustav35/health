@@ -155,3 +155,8 @@ export async function POST(request: NextRequest) {
     ));
   }
 }
+
+export async function OPTIONS() {
+  const { handleCorsPreflight } = await import('@/lib/security-headers');
+  return handleCorsPreflight();
+}

@@ -162,6 +162,38 @@ All of these are set on the `meddr` Netlify site and must be present before buil
 
 ---
 
+## Autonomous Execution Pipeline
+
+Every autonomous task MUST follow this 3-phase pipeline. No shortcuts.
+
+### Phase 1: Scan & Map (parallel agents)
+Launch 3-5 agents simultaneously to:
+1. **Architecture scan** — map all API routes, components, stores, and their import chains via `graphify query` or direct file exploration.
+2. **Security audit** — grep for hardcoded secrets, missing validation, XSS/injection vectors, missing auth checks, and exposed sensitive data.
+3. **Bug hunt** — scan React components for: missing `useEffect` cleanup, stale closures, missing error boundaries, hydration mismatches. Scan API routes for: missing try/catch, unhandled rejections, credit refund gaps, race conditions.
+4. **Dependency check** — read `package.json` for outdated/vulnerable deps and misconfigurations.
+
+### Phase 2: Fix & Patch (prioritized)
+Fix bugs in this order:
+1. **Security** — hardcoded secrets, missing auth, injection, CSRF, missing input validation.
+2. **Data integrity** — race conditions in credit operations, missing idempotency keys, double-refund edge cases.
+3. **API reliability** — missing try/catch, missing abort signal handling, missing OPTIONS handlers for CORS.
+4. **React correctness** — memory leaks (missing cleanup), stale closures, missing loading/error states.
+5. **UX** — mobile responsiveness, z-index collisions, hardcoded social proof.
+
+Each fix MUST:
+- Use `withSecurityHeaders()` wrapper on all API responses.
+- Use `validateOrigin()` + `rateLimitByUser()` on state-changing endpoints.
+- Include idempotency keys (`transactionId`) on all credit mutations.
+- Clean up `abortSignal` listeners and `AbortController` on unmount.
+
+### Phase 3: Verify
+1. Run `npx tsc --noEmit` — zero errors required.
+2. Run `npm run build` if environment allows (note: Turbopack has Windows worktree junction issues — use `next build --webpack` or `npx tsc` as fallback).
+3. Manually verify: no new lint warnings, no regressions in existing features.
+
+---
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

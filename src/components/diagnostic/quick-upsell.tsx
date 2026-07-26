@@ -335,7 +335,7 @@ export function QuickUpsell({ reportId, analysisAge = 0 }: QuickUpsellProps) {
               className="mt-3 flex items-center gap-1.5 text-[10px] text-white/30"
             >
               <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              127 doctors purchased today
+              Trusted by clinicians across India
             </motion.p>
           </div>
         </motion.div>

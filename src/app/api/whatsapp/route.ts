@@ -51,14 +51,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Log the transaction for billing purposes (transactional revenue feature)
-    const debitResult = await debitCredits(uid, 1);
+    const whatsappTxId = `whatsapp_${uid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const debitResult = await debitCredits(uid, 1, whatsappTxId);
     if (!debitResult.success) {
       return withSecurityHeaders(NextResponse.json({ error: 'InsufficientCredits', message: 'You need at least 1 credit.' }, { status: 402 }));
     }
 
     // Mock WhatsApp integration
     const maskedPhone = patientPhone.replace(/\d(?=\d{4})/g, '*');
-    
+
     try {
       await adminDb.collection('whatsapp_logs').add({
       doctorId: uid,
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
       console.error('WhatsApp log write failed, refunding credit:', logErr);
       try {
         const { addCredits } = await import('@/lib/credits');
-        await addCredits(uid, 1, `refund_whatsapp_${Date.now()}`);
+        await addCredits(uid, 1, `refund_${whatsappTxId}`);
       } catch (refundErr) {
         console.error('Failed to refund WhatsApp credit:', refundErr);
       }
@@ -88,4 +89,9 @@ export async function POST(request: NextRequest) {
     console.error('WhatsApp API Error:', error);
     return withSecurityHeaders(NextResponse.json({ error: 'Failed to send message' }, { status: 500 }));
   }
+}
+
+export async function OPTIONS() {
+  const { handleCorsPreflight } = await import('@/lib/security-headers');
+  return handleCorsPreflight();
 }

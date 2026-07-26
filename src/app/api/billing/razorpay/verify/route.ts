@@ -271,3 +271,8 @@ export async function POST(request: NextRequest) {
     return withSecurityHeaders(NextResponse.json({ error: 'Verification failed' }, { status: 500 }));
   }
 }
+
+export async function OPTIONS() {
+  const { handleCorsPreflight } = await import('@/lib/security-headers');
+  return handleCorsPreflight();
+}

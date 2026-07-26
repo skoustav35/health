@@ -43,3 +43,8 @@ export async function GET(request: NextRequest) {
     return withSecurityHeaders(NextResponse.json({ error: 'InternalError' }, { status: 500 }));
   }
 }
+
+export async function OPTIONS() {
+  const { handleCorsPreflight } = await import('@/lib/security-headers');
+  return handleCorsPreflight();
+}

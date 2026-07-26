@@ -216,7 +216,7 @@ export function UpsellModal({ reportId, show, onClose }: Props) {
                 className="mb-4 text-center text-[11px] text-white/30"
               >
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse" />
-                12 doctors purchased this offer today
+                Trusted by clinicians across 12+ cities in India
               </motion.p>
             )}
 
