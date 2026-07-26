@@ -20,8 +20,9 @@ export function withSecurityHeaders(response: NextResponse): NextResponse {
     // Restrict browser features
     response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), interest-cohort=()');
 
-    // Prevent cross-origin attacks
-    response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    // Allow OAuth/payment popups to communicate back to the opener while
+    // retaining the rest of our cross-origin hardening.
+    response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
 
     // HSTS

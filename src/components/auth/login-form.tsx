@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '@/lib/auth';
+import { completeGoogleRedirectSignIn, isGoogleRedirectPending, signUpWithEmail, signInWithEmail, signInWithGoogle } from '@/lib/auth';
+import { auth } from '@/lib/firebase';
 import { useSearchParams } from 'next/navigation';
 import { safeRedirect } from '@/lib/url-validation';
 
@@ -101,12 +102,44 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => isGoogleRedirectPending());
   const [showPassword, setShowPassword] = useState(false);
 
-  const handlePostAuth = () => {
+  const handlePostAuth = useCallback(() => {
     safeRedirect(redirectTo);
-  };
+  }, [redirectTo]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (auth.currentUser) {
+      handlePostAuth();
+      return () => {
+        active = false;
+      };
+    }
+
+    completeGoogleRedirectSignIn()
+      .then((credential) => {
+        if (!active) return;
+        if (credential?.user || auth.currentUser) {
+          handlePostAuth();
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Google sign-in failed');
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [handlePostAuth]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,8 +163,10 @@ export function LoginForm() {
     setLoading(true);
     setError(null);
     try {
-      await signInWithGoogle();
-      handlePostAuth();
+      const credential = await signInWithGoogle();
+      if (credential?.user) {
+        handlePostAuth();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google sign-in failed');
     } finally {
