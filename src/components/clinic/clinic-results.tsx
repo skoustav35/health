@@ -318,6 +318,16 @@ export function ClinicResults() {
                   <MedicationConfidenceBar score={med.confidenceScore} />
                 </motion.div>
               ))}
+
+              {/* Premium: Drug Interaction Checker */}
+              <a
+                href="/dashboard/premium?feature=drug-checker"
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-cyan-500/20 bg-gradient-to-r from-cyan-500/5 to-violet-500/5 text-xs text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 transition-all mt-2"
+              >
+                <span>💊</span>
+                <span>Check All Drug Interactions</span>
+                <span className="text-[10px] text-white/30">2 credits →</span>
+              </a>
             </div>
           )}
 

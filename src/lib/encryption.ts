@@ -1,9 +1,9 @@
 /**
  * AES-256-GCM Encryption for Medical Data
- * 
+ *
  * Uses Web Crypto API for client-side encryption before Firebase upload.
  * All medical data (vitals, diagnoses, symptoms, SOAP notes) is encrypted
- * at rest with per-user keys derived from Firebase Auth UID.
+ * at rest with per-user keys derived server-side from UID + server secret.
  */
 
 const ALGORITHM = 'AES-GCM';
@@ -11,33 +11,58 @@ const KEY_LENGTH = 256;
 const IV_LENGTH = 12;
 const TAG_LENGTH = 128;
 
+let cachedKey: CryptoKey | null = null;
+let cachedUid: string | null = null;
+
+async function fetchServerDerivedKey(uid: string): Promise<ArrayBuffer> {
+  const { getAuth } = await import('firebase/auth');
+  const auth = getAuth();
+  const token = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+
+  const res = await fetch('/api/encryption/key', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Encryption key derivation failed: ${res.status}`);
+  }
+
+  const { key } = await res.json() as { key: string };
+  const binaryString = atob(key);
+  const buffer = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    buffer[i] = binaryString.charCodeAt(i);
+  }
+  return buffer.buffer;
+}
+
 /**
- * Derives an AES-256-GCM key from user UID and environment salt
+ * Derives an AES-256-GCM key from server-derived secret
+ * Key is fetched from /api/encryption/key which uses ENCRYPTION_SERVER_SECRET
  */
 export async function deriveKey(uid: string): Promise<CryptoKey> {
-  const encoder = new TextEncoder();
+  if (cachedKey && cachedUid === uid) return cachedKey;
+
+  const rawKey = await fetchServerDerivedKey(uid);
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(uid),
-    'PBKDF2',
+    rawKey,
+    { name: 'PBKDF2' },
     false,
     ['deriveKey']
   );
 
-  const envSalt = process.env.NEXT_PUBLIC_ENCRYPTION_SALT;
-  if (!envSalt) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('CRITICAL: NEXT_PUBLIC_ENCRYPTION_SALT must be set in production');
-    }
-    console.warn('[encryption] Using fallback salt — set NEXT_PUBLIC_ENCRYPTION_SALT for real encryption');
-  }
-  const salt = encoder.encode(envSalt || 'mediscan-dev-only-fallback');
+  const salt = new TextEncoder().encode(`mediscan-${uid}`);
 
-  return crypto.subtle.deriveKey(
+  const key = await crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
       salt,
-      iterations: 310000,
+      iterations: 1,
       hash: 'SHA-256',
     },
     keyMaterial,
@@ -45,6 +70,10 @@ export async function deriveKey(uid: string): Promise<CryptoKey> {
     false,
     ['encrypt', 'decrypt']
   );
+
+  cachedKey = key;
+  cachedUid = uid;
+  return key;
 }
 
 /**

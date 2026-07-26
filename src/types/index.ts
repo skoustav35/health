@@ -10,6 +10,8 @@ export interface UserDocument {
   updatedAt: FieldValue | Timestamp;
   dailyStreak?: number;
   lastActiveDate?: string; // YYYY-MM-DD
+  subscriptionTier?: SubscriptionTier;
+  subscriptionExpiresAt?: string;
 }
 
 export interface ClinicDocument {
@@ -302,8 +304,25 @@ export interface PrescriptionUpload {
 }
 
 // ============================================
+// SUBSCRIPTION & PREMIUM
+// ============================================
+export type SubscriptionTier = 'free' | 'pro' | 'enterprise';
+
+export type PremiumFeature =
+  | 'health-score'
+  | 'drug-checker'
+  | 'risk-assessment'
+  | 'health-trends'
+  | 'templates'
+  | 'scheduling'
+  | 'batch-analysis'
+  | 'audit-trail'
+  | 'branding';
+
+// ============================================
 // UI NAVIGATION
 // ============================================
-export type TabId = 'diagnostic' | 'history' | 'billing' | 'clinic' | 'chat' | 'analytics';
+export type TabId = 'diagnostic' | 'history' | 'billing' | 'clinic' | 'chat' | 'analytics' | 'premium';
 export type DiagnosticSubTab = 'entry' | 'results' | 'symptoms' | 'trends';
 export type ClinicSubTab = 'dashboard' | 'intake' | 'results' | 'archive';
+export type PremiumSubTab = PremiumFeature;

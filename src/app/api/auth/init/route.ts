@@ -3,13 +3,14 @@ import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { initializeStarterCredits, STARTER_FREE_CREDITS, addCredits } from '@/lib/credits';
 import { rateLimitByUser, validateOrigin } from '@/lib/api-utils';
 import { withSecurityHeaders } from '@/lib/security-headers';
+import crypto from 'crypto';
 
-// Generate a random 8-character alphanumeric referral code
+// Generate a cryptographically secure 8-character alphanumeric referral code
 function generateReferralCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Excluding ambiguous chars (I, O, 0, 1)
   let code = '';
   for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(crypto.randomInt(chars.length));
   }
   return code;
 }

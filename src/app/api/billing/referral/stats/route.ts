@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { validateOrigin } from '@/lib/api-utils';
+import { rateLimitByUser } from '@/lib/api-utils';
 import { withSecurityHeaders } from '@/lib/security-headers';
 
 export async function GET(request: NextRequest) {
@@ -23,6 +24,9 @@ export async function GET(request: NextRequest) {
       return withSecurityHeaders(NextResponse.json({ error: 'Invalid token' }, { status: 401 }));
     }
 
+    const rateLimitResponse = await rateLimitByUser(uid, 'referral-stats', 15);
+    if (rateLimitResponse) return rateLimitResponse;
+
     // 1. Get user doc for referralCode
     const userDoc = await adminDb.collection('users').doc(uid).get();
     if (!userDoc.exists) {
@@ -42,11 +46,8 @@ export async function GET(request: NextRequest) {
     // 3. Total credits earned (5 per referral)
     const totalCreditsEarned = referralCount * 5;
 
-    // 4. Leaderboard: top 10 referrers
-    //    Query users who have a referralCode (i.e. are referrers), order by a simple approach.
-    //    Since Firestore can't sort by count, we store a referralCount field on each user doc
-    //    that gets incremented by a Cloud Function / trigger. Fallback: return empty if not available.
-    let leaderboard: { uid: string; name: string; referralCount: number }[] = [];
+    // 4. Leaderboard: top 10 referrers (anonymized - no Firebase UIDs exposed)
+    let leaderboard: { displayName: string; referralCount: number }[] = [];
     try {
       const leaderboardSnap = await adminDb
         .collection('users')
@@ -56,9 +57,11 @@ export async function GET(request: NextRequest) {
         .get();
       leaderboard = leaderboardSnap.docs.map((doc) => {
         const d = doc.data();
+        const name = d?.name || 'Anonymous';
+        // Anonymize: show first name initial + masked UID suffix
+        const displayName = `${name.charAt(0)}${'*'.repeat(Math.max(0, name.length - 1))}`;
         return {
-          uid: doc.id,
-          name: d?.name || 'Anonymous',
+          displayName,
           referralCount: d?.referralCount || 0,
         };
       });

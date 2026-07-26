@@ -49,6 +49,9 @@ export async function GET(request: NextRequest) {
     const uid = await authenticate(request);
     if (!uid) return withSecurityHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
 
+    const rateLimitResponse = await rateLimitByUser(uid, 'team-pool', 20);
+    if (rateLimitResponse) return rateLimitResponse;
+
     const access = await getClinicAccess(uid);
     if (!access) return withSecurityHeaders(NextResponse.json({ error: 'No authorized clinic assigned' }, { status: 403 }));
 

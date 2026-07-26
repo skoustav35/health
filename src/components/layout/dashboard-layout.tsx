@@ -13,12 +13,13 @@ import { DailyStreakTracker } from '@/components/dashboard/daily-streak-tracker'
 import { TabId } from '@/types';
 import { springTransition } from '@/lib/animations';
 
-const tabs: { id: TabId; path: string; label: string; icon: string }[] = [
+const tabs: { id: TabId; path: string; label: string; icon: string; premium?: boolean }[] = [
   { id: 'diagnostic', path: '/dashboard/diagnostic', label: 'Diagnostic Lab', icon: 'LAB' },
   { id: 'clinic', path: '/dashboard/clinic', label: 'Virtual Clinic', icon: 'CLN' },
   { id: 'chat', path: '/dashboard/chat', label: 'Clinical Chat', icon: 'AI' },
   { id: 'history', path: '/dashboard/history', label: 'Case History', icon: 'LOG' },
   { id: 'analytics', path: '/dashboard/analytics', label: 'Analytics', icon: 'DATA' },
+  { id: 'premium', path: '/dashboard/premium', label: 'AI Suite', icon: '✦', premium: true },
   { id: 'billing', path: '/dashboard/billing', label: 'Top-Up Hub', icon: 'PAY' },
 ];
 
@@ -92,7 +93,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 whileTap={{ y: 0, scale: 0.98 }}
               >
                 <span className="relative z-10 flex items-center gap-2.5">
-                  <span className="inline-flex min-w-9 items-center justify-center rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold tracking-wide">
+                  <span className={`inline-flex min-w-9 items-center justify-center rounded-md border px-2 py-1 text-[10px] font-bold tracking-wide ${
+                    tab.premium
+                      ? 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300'
+                      : 'border-white/10 bg-white/5'
+                  }`}>
                     {tab.icon}
                   </span>
                   <span className="hidden sm:inline">{tab.label}</span>

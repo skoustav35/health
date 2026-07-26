@@ -13,7 +13,9 @@ function verifyRazorpaySignature(body: string, signature: string, secret: string
     .createHmac('sha256', secret)
     .update(body)
     .digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature));
+  // Validate signature length before comparison (SHA-256 hex = 64 chars)
+  if (signature.length !== 64 || expectedSignature.length !== 64) return false;
+  return crypto.timingSafeEqual(Buffer.from(expectedSignature, 'hex'), Buffer.from(signature, 'hex'));
 }
 
 export async function POST(request: NextRequest) {
