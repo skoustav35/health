@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
 import { useCreditStore } from '@/store/credit-store';
+import { useChatUIStore } from '@/store/chat-ui-store';
 import { CreditCapsule } from './credit-capsule';
 import { ProfileCard } from './profile-card';
 import { LowCreditAlert } from '@/components/billing/low-credit-alert';
 import { ErrorBoundary } from '@/components/layout/error-boundary';
 import { DailyStreakTracker } from '@/components/dashboard/daily-streak-tracker';
 import { TabId } from '@/types';
-import { springTransition } from '@/lib/animations';
+import { springTransition, focusRailVariant } from '@/lib/animations';
 
 const tabs: { id: TabId; path: string; label: string; icon: string; premium?: boolean }[] = [
   { id: 'diagnostic', path: '/dashboard/diagnostic', label: 'Diagnostic Lab', icon: 'LAB' },
@@ -33,6 +34,35 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Determine active tab from pathname
   const activeTab = tabs.find(t => pathname.startsWith(t.path))?.id || 'diagnostic';
 
+  /**
+   * The Clinical Chat tab is a full-height workspace: it needs every vertical
+   * pixel it can get. On that route only, the shell drops the motivational
+   * widgets and tightens its own chrome. Every other route renders exactly as
+   * before.
+   */
+  const isChat = pathname.startsWith('/dashboard/chat');
+  const focusMode = useChatUIStore((s) => s.focusMode);
+  const setFocusMode = useChatUIStore((s) => s.setFocusMode);
+  const immersive = isChat && focusMode;
+
+  /**
+   * `overflow: hidden` is only needed *while* the chrome height animates —
+   * leaving it on permanently would clip the profile dropdown and the header's
+   * glow shadow, so it is scoped to the transition window.
+   */
+  const [chromeAnimating, setChromeAnimating] = useState(false);
+  const firstFocusRun = useRef(true);
+  useEffect(() => {
+    if (firstFocusRun.current) {
+      firstFocusRun.current = false;
+      return;
+    }
+    setChromeAnimating(true);
+    const t = setTimeout(() => setChromeAnimating(false), 480);
+    return () => clearTimeout(t);
+  }, [focusMode]);
+  const chromeClip = isChat && chromeAnimating ? 'overflow-hidden' : '';
+
   const handleTabChange = (path: string) => {
     router.push(path);
   };
@@ -50,81 +80,176 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     }
   }, [user, subscribe]);
 
+  // Focus mode is chat-only and never survives a route change.
+  useEffect(() => {
+    if (!pathname.startsWith('/dashboard/chat')) setFocusMode(false);
+  }, [pathname, setFocusMode]);
+
+  // Esc always returns the chrome, from anywhere on the page.
+  useEffect(() => {
+    if (!immersive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFocusMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [immersive, setFocusMode]);
+
+  const exitFocusMode = useCallback(() => setFocusMode(false), [setFocusMode]);
+
   return (
     <div className="min-h-screen bg-transparent text-white">
-      <header className="sticky top-4 z-50 mx-auto max-w-7xl px-4 sm:px-6 mb-6">
-        <div className="flex h-16 items-center justify-between rounded-2xl border border-white/[0.05] bg-white/[0.02] px-5 sm:px-6 backdrop-blur-3xl shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
-          <div className="flex items-center gap-3">
-            <motion.div
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 shadow-[0_0_20px_rgba(34,211,238,0.2)]"
-              whileHover={{ scale: 1.05, rotate: 5 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <span className="text-xl font-bold">M</span>
-            </motion.div>
-            <div>
-              <h1 className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-lg font-bold text-transparent">
-                MediScan AI
-              </h1>
-              <p className="text-[10px] uppercase tracking-wider text-white/40">by Koustav Sarkar</p>
+      <AnimatePresence initial={false}>
+        {!immersive && (
+          <motion.header
+            key="dash-header"
+            className={`sticky top-4 z-50 mx-auto max-w-7xl px-4 sm:px-6 ${isChat ? 'mb-3' : 'mb-6'} ${chromeClip}`}
+            initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+            exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
+            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+          >
+            <div className="flex h-16 items-center justify-between rounded-2xl border border-white/[0.05] bg-white/[0.02] px-5 sm:px-6 backdrop-blur-3xl shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+              <div className="flex items-center gap-3">
+                <motion.div
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 shadow-[0_0_20px_rgba(34,211,238,0.2)]"
+                  whileHover={{ scale: 1.05, rotate: 5 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span className="text-xl font-bold">M</span>
+                </motion.div>
+                <div>
+                  <h1 className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-lg font-bold text-transparent">
+                    MediScan AI
+                  </h1>
+                  <p className="text-[10px] uppercase tracking-wider text-white/40">by Koustav Sarkar</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <CreditCapsule />
+                <ProfileCard />
+              </div>
             </div>
-          </div>
+          </motion.header>
+        )}
+      </AnimatePresence>
 
-          <div className="flex items-center gap-4">
-            <CreditCapsule />
-            <ProfileCard />
-          </div>
-        </div>
-      </header>
+      <AnimatePresence initial={false}>
+        {!immersive && (
+          <motion.nav
+            key="dash-nav"
+            className={`sticky top-[88px] z-40 mx-auto max-w-7xl px-4 sm:px-6 ${isChat ? 'mb-3' : 'mb-8'} ${chromeClip}`}
+            initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+            exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
+            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
+          >
+            <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] px-3 sm:px-4 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
+              <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1 overflow-x-auto py-2">
+                {tabs.map((tab) => (
+                  <motion.button
+                    key={tab.id}
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    onClick={() => handleTabChange(tab.path)}
+                    className={`relative whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
+                      activeTab === tab.id ? 'text-white' : 'text-white/40 hover:text-white/70'
+                    }`}
+                    whileHover={{ y: -1, scale: 1.02 }}
+                    whileTap={{ y: 0, scale: 0.98 }}
+                  >
+                    <span className="relative z-10 flex items-center gap-2.5">
+                      <span className={`inline-flex min-w-9 items-center justify-center rounded-md border px-2 py-1 text-[10px] font-bold tracking-wide ${
+                        tab.premium
+                          ? 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300'
+                          : 'border-white/10 bg-white/5'
+                      }`}>
+                        {tab.icon}
+                      </span>
+                      <span className="hidden sm:inline">{tab.label}</span>
+                    </span>
+                    {activeTab === tab.id && (
+                      <motion.div
+                        layoutId="activeTabIndicator"
+                        className="absolute inset-0 rounded-xl border border-cyan-500/30 bg-white/[0.05] shadow-[0_0_15px_rgba(34,211,238,0.1)]"
+                        transition={springTransition}
+                        style={{ willChange: 'transform' }}
+                      />
+                    )}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
 
-      <nav className="sticky top-[88px] z-40 mx-auto max-w-7xl px-4 sm:px-6 mb-8">
-        <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] px-3 sm:px-4 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
-          <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1 overflow-x-auto py-2">
-            {tabs.map((tab) => (
+      {/* Focus-mode restore rail — keeps tab switching one click away while the
+          full chrome is collapsed. */}
+      <AnimatePresence>
+        {immersive && (
+          <motion.div
+            key="focus-rail"
+            className="fixed inset-x-0 top-2 z-[70] flex justify-center px-3"
+            variants={focusRailVariant}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+          >
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-slate-950/85 p-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl scrollbar-none">
               <motion.button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => handleTabChange(tab.path)}
-                className={`relative whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
-                  activeTab === tab.id ? 'text-white' : 'text-white/40 hover:text-white/70'
-                }`}
-                whileHover={{ y: -1, scale: 1.02 }}
-                whileTap={{ y: 0, scale: 0.98 }}
+                type="button"
+                onClick={exitFocusMode}
+                className="flex min-h-0 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/[0.12] px-3 py-1.5 text-[11px] font-semibold text-cyan-200 outline-none transition-colors hover:bg-cyan-500/20 focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                title="Show tabs (Esc)"
               >
-                <span className="relative z-10 flex items-center gap-2.5">
-                  <span className={`inline-flex min-w-9 items-center justify-center rounded-md border px-2 py-1 text-[10px] font-bold tracking-wide ${
-                    tab.premium
-                      ? 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300'
-                      : 'border-white/10 bg-white/5'
-                  }`}>
-                    {tab.icon}
-                  </span>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </span>
-                {activeTab === tab.id && (
-                  <motion.div
-                    layoutId="activeTabIndicator"
-                    className="absolute inset-0 rounded-xl border border-cyan-500/30 bg-white/[0.05] shadow-[0_0_15px_rgba(34,211,238,0.1)]"
-                    transition={springTransition}
-                    style={{ willChange: 'transform' }}
-                  />
-                )}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 9 7 7 7-7" />
+                </svg>
+                Show tabs
               </motion.button>
-            ))}
-          </div>
-        </div>
-      </nav>
+
+              <span className="mx-0.5 h-5 w-px shrink-0 bg-white/[0.08]" aria-hidden />
+
+              {tabs.map((tab) => (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabChange(tab.path)}
+                  aria-label={tab.label}
+                  title={tab.label}
+                  className={`flex min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold tracking-wide outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400/70 ${
+                    activeTab === tab.id
+                      ? 'bg-white/[0.10] text-white'
+                      : 'text-white/35 hover:bg-white/[0.06] hover:text-white/70'
+                  }`}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.94 }}
+                >
+                  {tab.icon}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <main
         id="main-content"
-        className="mx-auto h-full w-full max-w-7xl px-4 py-8 sm:px-6"
+        className={`mx-auto h-full w-full max-w-7xl px-4 sm:px-6 ${
+          isChat ? (immersive ? 'py-2' : 'py-3') : 'py-8'
+        }`}
       >
-        <div className="mb-6">
-          <DailyStreakTracker />
-        </div>
-        
-        {!dbUser?.clinicId && (
+        {!isChat && (
+          <div className="mb-6">
+            <DailyStreakTracker />
+          </div>
+        )}
+
+        {!isChat && !dbUser?.clinicId && (
           <div className="mb-10 rounded-3xl border border-white/[0.08] bg-white/[0.02] p-6 sm:p-8 backdrop-blur-3xl shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -167,7 +292,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         )}
-        
+
         {/* BUG FIX: Wrap children in ErrorBoundary to catch unhandled render crashes */}
         <ErrorBoundary>
           {children}

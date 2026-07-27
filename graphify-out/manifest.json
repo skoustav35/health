@@ -130,8 +130,8 @@
     "semantic_hash": ""
   },
   "src/app/dashboard/chat/page.tsx": {
-    "mtime": 1782568991.6746686,
-    "ast_hash": "92a10b52a80e276bebfea67611d5fec1",
+    "mtime": 1785165570.8271976,
+    "ast_hash": "5b35977541f5818e19a45d949a4c9f3c",
     "semantic_hash": ""
   },
   "src/app/dashboard/clinic-admin/page.tsx": {
@@ -255,13 +255,13 @@
     "semantic_hash": ""
   },
   "src/components/chat/chat-console.tsx": {
-    "mtime": 1782142011.7115338,
-    "ast_hash": "4361a10d11923fb9cddb5ffd2f2d6341",
+    "mtime": 1785165570.8271976,
+    "ast_hash": "c0ef9ee40b1f5db373b02b28087b3649",
     "semantic_hash": ""
   },
   "src/components/chat/chat-input-dock.tsx": {
-    "mtime": 1782592955.8608341,
-    "ast_hash": "b1af3c0f7035e89e1044515f8fea95d1",
+    "mtime": 1785166630.1782115,
+    "ast_hash": "c14fd0e0def74594de62bb32fd9dbd84",
     "semantic_hash": ""
   },
   "src/components/chat/soap-modal.tsx": {
@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "src/components/layout/dashboard-layout.tsx": {
-    "mtime": 1782587937.936292,
-    "ast_hash": "bb882d0dd996ac5c4ef2de2399beb645",
+    "mtime": 1785165570.8271976,
+    "ast_hash": "0c6067fef24919d3e0591df8dcdefb21",
     "semantic_hash": ""
   },
   "src/components/layout/profile-card.tsx": {
@@ -450,8 +450,8 @@
     "semantic_hash": ""
   },
   "src/lib/animations.ts": {
-    "mtime": 1780731018.402384,
-    "ast_hash": "015301562b831e1f0c2b9bf2cfd48716",
+    "mtime": 1785165570.8271976,
+    "ast_hash": "b42c3242458aa0c564c2cbaf5bc6a19b",
     "semantic_hash": ""
   },
   "src/lib/api-utils.ts": {
@@ -480,8 +480,8 @@
     "semantic_hash": ""
   },
   "src/lib/firebase.ts": {
-    "mtime": 1780325482.1904907,
-    "ast_hash": "cb221df86745e8503fce48d9d465a9e5",
+    "mtime": 1785166606.4059737,
+    "ast_hash": "3db003f9fec0444d657dba26a99fbce2",
     "semantic_hash": ""
   },
   "src/lib/rate-limit.ts": {
@@ -777,6 +777,61 @@
   ".agents/skills/mediscan-overview/SKILL.md": {
     "mtime": 1782739603.396009,
     "ast_hash": "dc602bd07ea071b643e72d62ec82d386",
+    "semantic_hash": ""
+  },
+  "src/components/chat/chat-header.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "94093bc3773fdad1fcfce17f65a9f04d",
+    "semantic_hash": ""
+  },
+  "src/components/chat/chat-message-row.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "bc7ff64036a486726ec92461220f826f",
+    "semantic_hash": ""
+  },
+  "src/components/chat/chat-empty-state.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "48b3b52cf745fc2d96fe8ead5b11022d",
+    "semantic_hash": ""
+  },
+  "src/components/chat/chat-icons.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "2fffe24351f21e42e54fa02629ed63c5",
+    "semantic_hash": ""
+  },
+  "src/components/chat/markdown-renderer.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "7d3fda75b98aefac29a3ec6b8ea83763",
+    "semantic_hash": ""
+  },
+  "src/components/chat/typing-indicator.tsx": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "e24197f58e5708c635d0eb37ab5a5db7",
+    "semantic_hash": ""
+  },
+  "src/components/chat/slash-command-menu.tsx": {
+    "mtime": 1785164823.1317163,
+    "ast_hash": "ccc337465156379cddec36958a37c76b",
+    "semantic_hash": ""
+  },
+  "src/app/globals.css": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "18d676a7ec460fb70e2d8da06cbcbe91",
+    "semantic_hash": ""
+  },
+  "src/store/chat-ui-store.ts": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "153e6f25cf08910b370c138e7e2b21f5",
+    "semantic_hash": ""
+  },
+  "src/hooks/use-fill-viewport.ts": {
+    "mtime": 1785165570.8271976,
+    "ast_hash": "cd12a1a4c9acf6659f4967f44066135b",
+    "semantic_hash": ""
+  },
+  "src/hooks/use-throttled-value.ts": {
+    "mtime": 1785164604.2935266,
+    "ast_hash": "579c82fa9a581d7deeff34bac48277b7",
     "semantic_hash": ""
   }
 }

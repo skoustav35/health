@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
 import { useCreditStore } from '@/store/credit-store';
 import { useChatStore } from '@/store/chat-store';
@@ -16,7 +16,7 @@ import { TypingIndicator } from './typing-indicator';
 import { ImageLightbox } from './image-lightbox';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { useFillViewport } from '@/hooks/use-fill-viewport';
-import { jumpPillVariant } from '@/lib/animations';
+import { jumpPillVariant, dayPillVariant } from '@/lib/animations';
 import { IconAlert, IconClose, IconArrowDown, IconImage } from './chat-icons';
 import { readAttachment, validateAttachment } from '@/lib/chat-attachment';
 import { auth } from '@/lib/firebase';
@@ -52,6 +52,8 @@ export function ChatConsole() {
   } = useChatStore();
 
   const { setAttachment, isDragging, setDragging, resetComposer, requestPrompt } = useChatUIStore();
+  const focusMode = useChatUIStore((s) => s.focusMode);
+  const setFocusMode = useChatUIStore((s) => s.setFocusMode);
 
   const [soapModalOpen, setSoapModalOpen] = useState(false);
   const [soapNote, setSoapNote] = useState<SOAPNote | null>(null);
@@ -68,7 +70,7 @@ export function ChatConsole() {
     useStickToBottom<HTMLDivElement>({ messageCount: messages.length, contentKey: streamTick });
 
   // Fit the workspace to the space actually left below the dashboard chrome.
-  const { ref: shellRef, height: shellHeight } = useFillViewport<HTMLDivElement>({ minHeight: 520 });
+  const { ref: shellRef, height: shellHeight } = useFillViewport<HTMLDivElement>();
 
   /* ------------------------------------------------------------------ *
    * Session expiry watchdog (unchanged behaviour)
@@ -250,11 +252,91 @@ export function ChatConsole() {
     [messages],
   );
 
+  /* ------------------------------------------------------------------ *
+   * Presentation: measured composer height, scroll progress, day rail
+   * ------------------------------------------------------------------ */
+  const composerWrapRef = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const [composerH, setComposerH] = useState(84);
+
+  // The composer floats over the transcript, so the reading column's bottom
+  // padding has to track its real height (it grows with the textarea, the
+  // staged attachment card and the suggestion chips).
+  useEffect(() => {
+    const el = composerWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const h = Math.round(entry.contentRect.height);
+      setComposerH((prev) => (Math.abs(prev - h) > 1 ? h : prev));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Scroll progress hairline pinned to the transcript's top edge.
+  const { scrollYProgress } = useScroll({ container: scrollRef });
+  const progressX = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.4 });
+  const [overflows, setOverflows] = useState(false);
+
+  // Sticky day pill: shows the topmost visible day while actively scrolling.
+  const [activeDay, setActiveDay] = useState<string | null>(null);
+  const [scrolling, setScrolling] = useState(false);
+  const scrollIdle = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const onTranscriptScroll = useCallback(() => {
+    handleScroll();
+
+    const el = scrollRef.current;
+    if (!el) return;
+
+    setOverflows(el.scrollHeight - el.clientHeight > 24);
+
+    // Topmost row still in view decides the pill's label.
+    const markers = el.querySelectorAll<HTMLElement>('[data-day-label]');
+    const top = el.getBoundingClientRect().top;
+    let current: string | null = null;
+    for (const marker of markers) {
+      if (marker.getBoundingClientRect().top - top <= 12) {
+        current = marker.dataset.dayLabel ?? null;
+      } else break;
+    }
+    setActiveDay(current);
+
+    setScrolling(true);
+    if (scrollIdle.current) clearTimeout(scrollIdle.current);
+    scrollIdle.current = setTimeout(() => setScrolling(false), 900);
+  }, [handleScroll, scrollRef]);
+
+  useEffect(() => () => {
+    if (scrollIdle.current) clearTimeout(scrollIdle.current);
+  }, []);
+
+  // Recheck overflow when the transcript content changes.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setOverflows(el.scrollHeight - el.clientHeight > 24);
+  }, [messages.length, streamTick, scrollRef]);
+
+  const openAttachmentPicker = useCallback(() => {
+    window.dispatchEvent(new Event('mediscan:open-attachment'));
+  }, []);
+
+  const toggleFocusMode = useCallback(() => setFocusMode(!focusMode), [focusMode, setFocusMode]);
+
+  const showDayPill = overflows && scrolling && !!activeDay && messages.length > 0;
+
   return (
     <div
       ref={shellRef}
-      style={shellHeight ? { height: shellHeight } : undefined}
-      className="relative flex min-h-[520px] flex-col gap-2.5"
+      style={
+        {
+          ...(shellHeight ? { height: shellHeight } : undefined),
+          maxHeight: '100dvh',
+          '--composer-h': `${composerH}px`,
+        } as React.CSSProperties
+      }
+      className="relative flex min-h-[420px] flex-col gap-2"
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -272,76 +354,142 @@ export function ChatConsole() {
         onSavePermanent={handleSavePermanent}
         onExportSOAP={handleExportSOAP}
         onNewSession={handleNewSession}
+        focusMode={focusMode}
+        onToggleFocusMode={toggleFocusMode}
       />
 
-      {/* Transcript */}
-      <div className="relative min-h-0 flex-1">
+      {/* Transcript — the dominant surface; the composer floats inside it */}
+      <div ref={transcriptRef} className="chat-surface relative min-h-0 flex-1 overflow-hidden rounded-[28px]">
         <div
           ref={scrollRef}
-          onScroll={handleScroll}
+          onScroll={onTranscriptScroll}
           role="log"
           aria-live="polite"
           aria-relevant="additions text"
           aria-label="Clinical chat transcript"
-          className="chat-scroll chat-container-bg h-full overflow-y-auto overscroll-contain rounded-2xl border border-white/[0.07] bg-slate-950/60 px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_8px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:px-6"
+          className="chat-scroll h-full overflow-y-auto overscroll-contain"
         >
           <div ref={contentRef} className="flex min-h-full flex-col">
-          {messages.length === 0 ? (
-            <ChatEmptyState />
-          ) : (
-            <div className="mx-auto w-full max-w-3xl">
-              <AnimatePresence initial={false} mode="popLayout">
-                {rows.map(({ msg, grouped, divider, label }) => (
-                  <div key={msg.id}>
-                    {divider && (
-                      <motion.div
-                        className="my-5 flex items-center gap-3 first:mt-0"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                      >
-                        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
-                        <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/30">
-                          {label}
-                        </span>
-                        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
-                      </motion.div>
+            {/* Centered reading column — comfortable line length over a
+                full-width scroll surface. */}
+            <div
+              className="mx-auto flex w-full max-w-[46rem] flex-1 flex-col px-4 pt-6 sm:px-6"
+              style={{ paddingBottom: 'calc(var(--composer-h) + 28px)' }}
+            >
+              {messages.length === 0 ? (
+                <ChatEmptyState onAttach={openAttachmentPicker} />
+              ) : (
+                <>
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {rows.map(({ msg, grouped, divider, label }) => (
+                      <div key={msg.id} data-day-label={label}>
+                        {divider && (
+                          <motion.div
+                            className="my-6 flex items-center gap-3 first:mt-0"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                          >
+                            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
+                            <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/30">
+                              {label}
+                            </span>
+                            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
+                          </motion.div>
+                        )}
+                        <ChatMessageRow
+                          message={msg}
+                          isStreaming={msg.id === streamingId}
+                          isGrouped={grouped && !divider}
+                          onPreviewImage={(src, alt) => setPreview({ src, alt })}
+                          onRetry={
+                            msg.id === lastUserMessage?.id && !isSending
+                              ? () => requestPrompt(msg.content)
+                              : undefined
+                          }
+                        />
+                      </div>
+                    ))}
+                  </AnimatePresence>
+
+                  <AnimatePresence>
+                    {awaitingFirstToken && (
+                      <div className="mt-6">
+                        <TypingIndicator
+                          hasAttachment={!!lastMessage?.attachments?.length}
+                        />
+                      </div>
                     )}
-                    <ChatMessageRow
-                      message={msg}
-                      isStreaming={msg.id === streamingId}
-                      isGrouped={grouped && !divider}
-                      onPreviewImage={(src, alt) => setPreview({ src, alt })}
-                      onRetry={
-                        msg.id === lastUserMessage?.id && !isSending
-                          ? () => requestPrompt(msg.content)
-                          : undefined
-                      }
-                    />
-                  </div>
-                ))}
-              </AnimatePresence>
-
-              <AnimatePresence>
-                {awaitingFirstToken && (
-                  <div className="mt-4">
-                    <TypingIndicator
-                      hasAttachment={!!lastMessage?.attachments?.length}
-                    />
-                  </div>
-                )}
-              </AnimatePresence>
-
-              <div className="h-2" />
+                  </AnimatePresence>
+                </>
+              )}
             </div>
-          )}
           </div>
         </div>
+
+        {/* Scroll progress hairline — top edge of the transcript */}
+        {overflows && (
+          <motion.div
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] origin-left bg-gradient-to-r from-cyan-400/70 via-cyan-400/50 to-violet-400/70"
+            style={{ scaleX: progressX }}
+            aria-hidden
+          />
+        )}
+
+        {/* Sticky day pill */}
+        <AnimatePresence>
+          {showDayPill && (
+            <motion.div
+              className="chat-day-pill pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2"
+              variants={dayPillVariant}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              aria-hidden
+            >
+              {activeDay}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Fade masks */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-gradient-to-b from-slate-950 via-slate-950/60 to-transparent" />
+        <div
+          className="pointer-events-none absolute inset-x-0 z-10 h-14 bg-gradient-to-t from-slate-950/95 to-transparent"
+          style={{ bottom: 'var(--composer-h)' }}
+        />
+
+        {/* Jump to latest — parked above the floating composer */}
+        <AnimatePresence>
+          {!isPinned && messages.length > 0 && (
+            <motion.button
+              type="button"
+              onClick={() => scrollToBottom()}
+              className="absolute left-1/2 z-30 flex min-h-0 -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-400/30 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-cyan-200 shadow-[0_8px_28px_rgba(0,0,0,0.5)] outline-none backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              style={{ bottom: 'calc(var(--composer-h) + 16px)' }}
+              variants={jumpPillVariant}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              whileHover={{ y: -2, borderColor: 'rgba(34,211,238,0.6)' }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <motion.span
+                animate={{ y: [0, 2, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <IconArrowDown size={13} strokeWidth={2.3} />
+              </motion.span>
+              {unreadCount > 0 ? `${unreadCount} new message${unreadCount === 1 ? '' : 's'}` : 'Jump to latest'}
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* Error toast — floats so appearing/dismissing never reflows the transcript */}
         <AnimatePresence>
           {error && (
             <motion.div
-              className="absolute inset-x-3 bottom-3 z-30 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-950/85 px-3.5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:inset-x-4"
+              className="absolute inset-x-3 z-40 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-950/90 px-3.5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:inset-x-5"
+              style={{ bottom: 'calc(var(--composer-h) + 12px)' }}
               initial={{ opacity: 0, y: 14, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.97 }}
@@ -364,40 +512,11 @@ export function ChatConsole() {
           )}
         </AnimatePresence>
 
-        {/* Top fade mask */}
-        <div className="pointer-events-none absolute inset-x-px top-px h-10 rounded-t-[15px] bg-gradient-to-b from-slate-950 via-slate-950/70 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-px bottom-px h-8 rounded-b-[15px] bg-gradient-to-t from-slate-950/90 to-transparent" />
-
-        {/* Jump to latest */}
-        <AnimatePresence>
-          {!isPinned && messages.length > 0 && (
-            <motion.button
-              type="button"
-              onClick={() => scrollToBottom()}
-              className="absolute bottom-4 left-1/2 z-20 flex min-h-0 -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-400/30 bg-slate-900/90 px-3.5 py-2 text-xs font-semibold text-cyan-200 shadow-[0_8px_28px_rgba(0,0,0,0.5)] outline-none backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-cyan-400/70"
-              variants={jumpPillVariant}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              whileHover={{ y: -2, borderColor: 'rgba(34,211,238,0.6)' }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <motion.span
-                animate={{ y: [0, 2, 0] }}
-                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <IconArrowDown size={13} strokeWidth={2.3} />
-              </motion.span>
-              {unreadCount > 0 ? `${unreadCount} new message${unreadCount === 1 ? '' : 's'}` : 'Jump to latest'}
-            </motion.button>
-          )}
-        </AnimatePresence>
-
         {/* Drop overlay */}
         <AnimatePresence>
           {isDragging && (
             <motion.div
-              className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-cyan-400/50 bg-slate-950/70 backdrop-blur-md"
+              className="pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-cyan-400/50 bg-slate-950/75 backdrop-blur-md"
               initial={{ opacity: 0, scale: 0.99 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.99 }}
@@ -415,9 +534,13 @@ export function ChatConsole() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
 
-      <ChatInputDock setError={setError} />
+        {/* Floating composer — sits over the transcript inside the same
+            rounded container, which is what buys the extra chat height. */}
+        <div ref={composerWrapRef} className="absolute inset-x-0 bottom-0 z-30 px-3 pb-3 sm:px-5 sm:pb-4">
+          <ChatInputDock setError={setError} />
+        </div>
+      </div>
 
       <ImageLightbox
         src={preview?.src ?? null}

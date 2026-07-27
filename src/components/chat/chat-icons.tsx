@@ -234,3 +234,74 @@ export function IconPulse(p: IconProps) {
     </Svg>
   );
 }
+
+/** Enter focus mode — arrows pushing outward to the corners. */
+export function IconExpand(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" />
+    </Svg>
+  );
+}
+
+/** Leave focus mode — arrows pulling inward from the corners. */
+export function IconCollapse(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6" />
+    </Svg>
+  );
+}
+
+export function IconThumbUp(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M7 21V10l4.5-7.5A2 2 0 0 1 15 3.5V9h4.2a2 2 0 0 1 1.96 2.4l-1.4 7A2 2 0 0 1 17.8 20H7Z" />
+      <path d="M7 10H4.5A1.5 1.5 0 0 0 3 11.5v8A1.5 1.5 0 0 0 4.5 21H7" />
+    </Svg>
+  );
+}
+
+export function IconThumbDown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M17 3v11l-4.5 7.5A2 2 0 0 1 9 20.5V15H4.8a2 2 0 0 1-1.96-2.4l1.4-7A2 2 0 0 1 6.2 4H17Z" />
+      <path d="M17 14h2.5A1.5 1.5 0 0 0 21 12.5v-8A1.5 1.5 0 0 0 19.5 3H17" />
+    </Svg>
+  );
+}
+
+/** Copy as Markdown — a document with the classic markdown chevron + bar. */
+export function IconMarkdown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="M6 15.5v-7l3 3.5 3-3.5v7" />
+      <path d="M16.5 8.5v5.5M14.5 12l2 2.2 2-2.2" />
+    </Svg>
+  );
+}
+
+export function IconSlash(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M15 4 9 20" />
+    </Svg>
+  );
+}
+
+export function IconMore(p: IconProps) {
+  return (
+    <Svg {...p} strokeWidth={p.strokeWidth ?? 2.4}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Svg>
+  );
+}
+
+export function IconChevronDown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="m5 9 7 7 7-7" />
+    </Svg>
+  );
+}
