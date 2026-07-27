@@ -5,43 +5,85 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChatMessage } from '@/types';
 import { MarkdownRenderer } from './markdown-renderer';
 import { EvidenceDrawer } from './evidence-drawer';
-import { chatRowVariant, messageActionsVariant } from '@/lib/animations';
-import { IconCopy, IconCheck, IconRefresh, IconStethoscope, IconImage } from './chat-icons';
+import { chatTurnVariant, chatMetaVariant } from '@/lib/animations';
+import { useThrottledValue } from '@/hooks/use-throttled-value';
+import {
+  IconCopy,
+  IconCheck,
+  IconRefresh,
+  IconStethoscope,
+  IconImage,
+  IconMarkdown,
+  IconThumbUp,
+  IconThumbDown,
+} from './chat-icons';
 
 function formatTime(ts: number): string {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function CopyButton({ text, tone }: { text: string; tone: 'cyan' | 'violet' }) {
+/* ------------------------------------------------------------------ *
+ * Meta-row primitives
+ * ------------------------------------------------------------------ */
+
+function MetaButton({
+  onClick,
+  label,
+  active,
+  activeClass = '',
+  children,
+}: {
+  onClick: () => void;
+  label: string;
+  active?: boolean;
+  activeClass?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      className={`chat-meta-btn ${active ? `is-active ${activeClass}` : ''}`}
+      whileHover={{ y: -1 }}
+      whileTap={{ scale: 0.88 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+function CopyAction({
+  text,
+  label,
+  icon,
+}: {
+  text: string;
+  label: string;
+  icon: React.ReactNode;
+}) {
   const [copied, setCopied] = useState(false);
 
   const copy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 1600);
     } catch {
       /* clipboard unavailable — silently ignore */
     }
   }, [text]);
 
-  const ring = tone === 'cyan' ? 'focus-visible:ring-cyan-400/60' : 'focus-visible:ring-violet-400/60';
-
   return (
-    <motion.button
-      type="button"
-      onClick={copy}
-      aria-label={copied ? 'Copied' : 'Copy message'}
-      title={copied ? 'Copied' : 'Copy message'}
-      className={`flex h-7 w-7 min-h-0 min-w-0 items-center justify-center rounded-lg border border-white/[0.08] bg-slate-900/80 text-white/45 backdrop-blur-md outline-none transition-colors hover:border-white/20 hover:text-white/85 focus-visible:ring-2 ${ring}`}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-    >
+    <MetaButton onClick={copy} label={copied ? 'Copied' : label}>
       <AnimatePresence mode="wait" initial={false}>
         {copied ? (
           <motion.span
             key="done"
-            className="text-emerald-400"
+            className="flex text-emerald-400"
             initial={{ scale: 0, rotate: -60, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
@@ -51,19 +93,46 @@ function CopyButton({ text, tone }: { text: string; tone: 'cyan' | 'violet' }) {
           </motion.span>
         ) : (
           <motion.span
-            key="copy"
+            key="idle"
+            className="flex"
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
             transition={{ duration: 0.12 }}
           >
-            <IconCopy size={13} />
+            {icon}
           </motion.span>
         )}
       </AnimatePresence>
-    </motion.button>
+    </MetaButton>
   );
 }
+
+/**
+ * Streamed assistant body.
+ *
+ * Markdown is rendered from the *first* token (no plain-text → markdown swap at
+ * the end, which used to pop the layout). The parse runs against a value
+ * throttled to ~70ms so a long answer doesn't re-parse on every token; the
+ * caret is a CSS pseudo-element on the last block, so it keeps blinking at
+ * 60fps and always sits at the end of the text instead of on its own line.
+ */
+function StreamingBody({ content }: { content: string }) {
+  const settled = useThrottledValue(content, 70);
+  // Never render ahead of the real stream (throttle can hold a longer previous
+  // value only if content shrank, which it never does — belt and braces).
+  const safe = settled.length > content.length ? content : settled;
+
+  return (
+    <div className="chat-streaming chat-token-in">
+      <MarkdownRenderer content={safe} />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * Row
+ * ------------------------------------------------------------------ */
 
 interface ChatMessageRowProps {
   message: ChatMessage;
@@ -82,41 +151,39 @@ export const ChatMessageRow = memo(function ChatMessageRow({
   onPreviewImage,
   onRetry,
 }: ChatMessageRowProps) {
-  const [hovered, setHovered] = useState(false);
+  // Local-only reaction state: deliberately never leaves the component — no
+  // network call, no store write, no credit cost.
+  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+
   const isUser = message.role === 'user';
   const hasBody = message.content.trim().length > 0;
+  const showMeta = hasBody && !isStreaming;
+  const attachments = message.attachments ?? [];
 
   return (
     <motion.div
-      className={`group/row relative flex ${isUser ? 'justify-end' : 'justify-start'} ${
-        isGrouped ? 'chat-msg-grouped mt-1.5' : 'mt-4'
-      } first:mt-0`}
+      className={`group/row relative ${isGrouped ? 'chat-msg-grouped mt-2' : 'mt-6'} first:mt-0`}
       custom={isUser}
-      variants={chatRowVariant}
+      variants={chatTurnVariant}
       initial="initial"
       animate="animate"
       exit="exit"
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
       layout="position"
     >
-      <div
-        className={`relative flex min-w-0 flex-col ${
-          isUser ? 'max-w-[86%] items-end sm:max-w-[76%]' : 'max-w-[94%] items-start sm:max-w-[86%]'
-        }`}
-      >
-        {isUser ? (
+      {isUser ? (
+        /* ---------------- User turn — tightened gradient bubble ---------------- */
+        <div className="flex flex-col items-end">
           <div className="chat-bubble-user">
-            {message.attachments && message.attachments.length > 0 && (
-              <div className="mb-3 flex flex-wrap gap-2">
-                {message.attachments.map((att, i) => (
+            {attachments.length > 0 && (
+              <div className="mb-2.5 flex flex-wrap justify-end gap-2">
+                {attachments.map((att, i) => (
                   <motion.button
                     key={`${att.fileName}-${i}`}
                     type="button"
                     onClick={() =>
                       att.thumbnailBase64 && onPreviewImage(att.thumbnailBase64, att.fileName)
                     }
-                    className="relative h-20 w-20 min-h-0 min-w-0 overflow-hidden rounded-lg border border-white/[0.12] outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+                    className="relative h-20 w-20 min-h-0 min-w-0 overflow-hidden rounded-xl border border-white/[0.12] outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
                     initial={{ opacity: 0, scale: 0.85, filter: 'blur(8px)' }}
                     animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                     whileHover={{ scale: 1.05 }}
@@ -144,87 +211,126 @@ export const ChatMessageRow = memo(function ChatMessageRow({
               </div>
             )}
             {hasBody && (
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/90">
+              <p className="whitespace-pre-wrap text-[14.5px] leading-[1.65] text-white/90">
                 {message.content}
               </p>
             )}
-            <span className="mt-2 block text-right text-[10px] tabular-nums text-white/30">
-              {formatTime(message.timestamp)}
-            </span>
           </div>
-        ) : (
-          <div className="chat-bubble-ai">
-            {!isGrouped && (
-              <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/15 text-violet-300">
-                  <IconStethoscope size={11} />
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-300/70">
-                  MediScan AI
-                </span>
-                {isStreaming && (
-                  <motion.span
-                    className="ml-0.5 h-1.5 w-1.5 rounded-full bg-emerald-400"
-                    animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }}
-                    transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden
-                  />
-                )}
-              </div>
-            )}
 
-            {isStreaming ? (
-              // While tokens stream we render plain text (markdown would reflow on
-              // every chunk); the blinking caret signals live generation.
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/85">
-                {message.content}
+          {/* Meta row — reserved height, so revealing it never shifts the transcript */}
+          <div className="chat-meta-row justify-end">
+            {showMeta && (
+              <motion.div
+                className="flex items-center gap-1"
+                variants={chatMetaVariant}
+                initial="hidden"
+                animate="visible"
+              >
+                <span className="mr-1 text-[10.5px] tabular-nums text-white/25">
+                  {formatTime(message.timestamp)}
+                </span>
+                <CopyAction text={message.content} label="Copy message" icon={<IconCopy size={13} />} />
+                {onRetry && (
+                  <MetaButton onClick={onRetry} label="Regenerate this turn">
+                    <IconRefresh size={13} />
+                  </MetaButton>
+                )}
+              </motion.div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* -------------- Assistant turn — borderless prose column -------------- */
+        <div className="chat-turn-ai">
+          {!isGrouped && (
+            <div className="mb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/15 text-violet-300">
+                <IconStethoscope size={11} />
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-300/70">
+                MediScan AI
+              </span>
+              {isStreaming && (
                 <motion.span
-                  className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.18em] rounded-full bg-cyan-300 align-middle"
-                  animate={{ opacity: [1, 0.15, 1] }}
-                  transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+                  className="ml-0.5 h-1.5 w-1.5 rounded-full bg-emerald-400"
+                  animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }}
+                  transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
                   aria-hidden
                 />
-              </p>
+              )}
+            </div>
+          )}
+
+          <div className={isStreaming ? 'chat-stream-shimmer' : undefined}>
+            {isStreaming ? (
+              <StreamingBody content={message.content} />
             ) : (
               <MarkdownRenderer content={message.content} />
             )}
-
-            {message.evidenceChecklist && message.evidenceChecklist.length > 0 && (
-              <EvidenceDrawer items={message.evidenceChecklist} />
-            )}
-
-            <span className="mt-2 block text-[10px] tabular-nums text-white/30">
-              {formatTime(message.timestamp)}
-            </span>
           </div>
-        )}
 
-        {/* Hover / focus action rail */}
-        {hasBody && !isStreaming && (
-          <motion.div
-            className={`absolute -bottom-2.5 z-10 flex items-center gap-1 ${isUser ? 'right-2' : 'left-2'}`}
-            variants={messageActionsVariant}
-            initial="hidden"
-            animate={hovered ? 'visible' : 'hidden'}
-            style={{ pointerEvents: hovered ? 'auto' : 'none' }}
-          >
-            <CopyButton text={message.content} tone={isUser ? 'cyan' : 'violet'} />
-            {isUser && onRetry && (
-              <motion.button
-                type="button"
-                onClick={onRetry}
-                aria-label="Resend this message"
-                title="Resend this message"
-                className="flex h-7 w-7 min-h-0 min-w-0 items-center justify-center rounded-lg border border-white/[0.08] bg-slate-900/80 text-white/45 backdrop-blur-md outline-none transition-colors hover:border-white/20 hover:text-white/85 focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-                whileHover={{ scale: 1.1, rotate: -25 }}
-                whileTap={{ scale: 0.9 }}
+          {message.evidenceChecklist && message.evidenceChecklist.length > 0 && (
+            <EvidenceDrawer items={message.evidenceChecklist} />
+          )}
+
+          <div className="chat-meta-row">
+            {showMeta && (
+              <motion.div
+                className="flex items-center gap-1"
+                variants={chatMetaVariant}
+                initial="hidden"
+                animate="visible"
               >
-                <IconRefresh size={13} />
-              </motion.button>
+                <span className="mr-1 text-[10.5px] tabular-nums text-white/25">
+                  {formatTime(message.timestamp)}
+                </span>
+                <CopyAction text={message.content} label="Copy answer" icon={<IconCopy size={13} />} />
+                <CopyAction
+                  text={message.content}
+                  label="Copy as Markdown"
+                  icon={<IconMarkdown size={13} />}
+                />
+                {onRetry && (
+                  <MetaButton onClick={onRetry} label="Regenerate this answer">
+                    <IconRefresh size={13} />
+                  </MetaButton>
+                )}
+
+                <span className="mx-0.5 h-3.5 w-px bg-white/[0.08]" aria-hidden />
+
+                <MetaButton
+                  onClick={() => setFeedback((f) => (f === 'up' ? null : 'up'))}
+                  label="Helpful"
+                  active={feedback === 'up'}
+                  activeClass="is-up"
+                >
+                  <motion.span
+                    className="flex"
+                    animate={feedback === 'up' ? { scale: [1, 1.35, 1], y: [0, -3, 0] } : { scale: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 14 }}
+                  >
+                    <IconThumbUp size={13} />
+                  </motion.span>
+                </MetaButton>
+                <MetaButton
+                  onClick={() => setFeedback((f) => (f === 'down' ? null : 'down'))}
+                  label="Not helpful"
+                  active={feedback === 'down'}
+                  activeClass="is-down"
+                >
+                  <motion.span
+                    className="flex"
+                    animate={feedback === 'down' ? { scale: [1, 1.35, 1], y: [0, 3, 0] } : { scale: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 14 }}
+                  >
+                    <IconThumbDown size={13} />
+                  </motion.span>
+                </MetaButton>
+              </motion.div>
             )}
-          </motion.div>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 });

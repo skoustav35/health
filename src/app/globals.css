@@ -647,18 +647,18 @@ textarea:focus {
    CHAT BUBBLES — Premium UI/UX
    ============================================ */
 .chat-bubble-user {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.16) 0%, rgba(139, 92, 246, 0.16) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.28);
-  border-radius: 18px 18px 5px 18px;
-  padding: 13px 17px;
-  max-width: 100%;
-  box-shadow: 0 4px 22px rgba(34, 211, 238, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  border-radius: 20px 20px 8px 20px;
+  padding: 11px 15px;
+  max-width: 80%;
+  box-shadow: 0 4px 20px rgba(34, 211, 238, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
   overflow-wrap: anywhere;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .group\/row:hover .chat-bubble-user {
@@ -675,27 +675,436 @@ textarea:focus {
   pointer-events: none;
 }
 
-.chat-bubble-ai {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.68) 0%, rgba(30, 27, 75, 0.46) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  border-radius: 18px 18px 18px 5px;
-  padding: 13px 17px;
+/* Assistant turns are borderless prose: long clinical output, tables and
+   ranked differentials read dramatically better without bubble chrome.
+   A hover rail keeps the turn visually anchored. */
+.chat-turn-ai {
+  position: relative;
   max-width: 100%;
-  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding-left: 14px;
   overflow-wrap: anywhere;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.group\/row:hover .chat-bubble-ai {
-  border-color: rgba(139, 92, 246, 0.34);
-  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+.chat-turn-ai::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.45), rgba(139, 92, 246, 0.35));
+  opacity: 0;
+  transform: scaleY(0.65);
+  transform-origin: top;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
 }
 
-/* Grouped follow-up bubbles get squared-off tails for a continuous column */
+.group\/row:hover .chat-turn-ai::before,
+.group\/row:focus-within .chat-turn-ai::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.group\/row:hover .chat-bubble-user {
+  border-color: rgba(34, 211, 238, 0.42);
+  box-shadow: 0 6px 26px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* Grouped follow-ups get squared-off tails for a continuous column */
 .chat-msg-grouped .chat-bubble-user { border-top-right-radius: 8px; }
-.chat-msg-grouped .chat-bubble-ai { border-top-left-radius: 8px; }
+
+/* ============================================
+   CHAT — Immersive surface, composer dock, motion
+   ============================================ */
+
+/* Transcript container: soft gradient bed + inner ring */
+.chat-surface {
+  background:
+    radial-gradient(120% 80% at 78% 0%, rgba(139, 92, 246, 0.07) 0%, transparent 55%),
+    radial-gradient(120% 80% at 12% 100%, rgba(34, 211, 238, 0.06) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(8, 12, 24, 0.86) 0%, rgba(4, 7, 16, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.015),
+    0 18px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Floating composer pill */
+.chat-composer-shell {
+  position: relative;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.chat-composer-dock {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(9, 13, 24, 0.94) 100%);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+
+/* Composer icon buttons (attach / dictate) */
+.chat-dock-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  width: 38px;
+  min-height: 0;
+  min-width: 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.42);
+  outline: none;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.chat-dock-btn:hover {
+  border-color: rgba(139, 92, 246, 0.3);
+  background: rgba(139, 92, 246, 0.14);
+  color: rgba(196, 181, 253, 0.95);
+}
+
+.chat-dock-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.6);
+}
+
+.chat-dock-btn.is-recording {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.2);
+  color: rgb(252, 165, 165);
+}
+
+/* Circular gradient send FAB */
+.chat-send-fab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  width: 38px;
+  min-height: 0;
+  min-width: 0;
+  flex-shrink: 0;
+  align-self: flex-end;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%);
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+  outline: none;
+  transition: opacity 0.2s ease;
+}
+
+.chat-send-fab:focus-visible {
+  box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.75);
+}
+
+.chat-send-fab:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+/* Header icon button (focus mode / overflow) */
+.chat-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  width: 30px;
+  min-height: 0;
+  min-width: 0;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.45);
+  outline: none;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.chat-icon-btn:hover {
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.chat-icon-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+.chat-icon-btn.is-active {
+  border-color: rgba(34, 211, 238, 0.35);
+  background: rgba(34, 211, 238, 0.14);
+  color: rgb(103, 232, 249);
+}
+
+/* Header overflow popover items */
+.chat-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+  outline: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.chat-menu-item:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.chat-menu-item:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+.chat-menu-item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Compliance chip + hover tooltip (replaces the full-width amber strip) */
+.chat-compliance-chip {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  background: rgba(251, 191, 36, 0.06);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(251, 191, 36, 0.72);
+  outline: none;
+  cursor: help;
+}
+
+@media (min-width: 768px) {
+  .chat-compliance-chip { display: inline-flex; }
+}
+
+.chat-compliance-chip:focus-visible {
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.5);
+}
+
+.chat-compliance-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  max-width: 280px;
+  transform: translate(-50%, -4px);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  background: rgba(10, 14, 26, 0.97);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(251, 191, 36, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.chat-compliance-chip:hover .chat-compliance-tip,
+.chat-compliance-chip:focus-visible .chat-compliance-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Sticky day pill */
+.chat-day-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(10, 14, 26, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* In-flow meta row under each turn — reserved height, so revealing the
+   actions on hover never shifts the transcript. */
+.chat-meta-row {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.group\/row:hover .chat-meta-row,
+.group\/row:focus-within .chat-meta-row {
+  opacity: 1;
+}
+
+.chat-meta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  width: 24px;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.35);
+  outline: none;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.chat-meta-btn:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.chat-meta-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+.chat-meta-btn.is-active.is-up {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.14);
+  color: rgb(110, 231, 183);
+}
+
+.chat-meta-btn.is-active.is-down {
+  border-color: rgba(248, 113, 113, 0.3);
+  background: rgba(248, 113, 113, 0.14);
+  color: rgb(252, 165, 165);
+}
+
+/* Slash command palette rows */
+.chat-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  outline: none;
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.chat-slash-item.is-active {
+  border-color: rgba(34, 211, 238, 0.22);
+  background: rgba(34, 211, 238, 0.09);
+}
+
+.chat-slash-item:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+/* Streaming: newly parsed markdown fades/blurs in */
+.chat-token-in > * {
+  animation: chat-token-in 0.24s ease-out both;
+}
+
+@keyframes chat-token-in {
+  from { opacity: 0.35; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* Live caret parked at the end of the streaming answer */
+.chat-streaming .markdown-body > *:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  border-radius: 999px;
+  background: #67e8f9;
+  animation: chat-caret 1s ease-in-out infinite;
+}
+
+@keyframes chat-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+/* Soft moving sheen over the assistant block while generating */
+.chat-stream-shimmer {
+  position: relative;
+}
+
+.chat-stream-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: -4px -8px;
+  border-radius: 14px;
+  background: linear-gradient(
+    100deg,
+    transparent 32%,
+    rgba(103, 232, 249, 0.07) 50%,
+    transparent 68%
+  );
+  background-size: 220% 100%;
+  animation: chat-shimmer 2.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes chat-shimmer {
+  0% { background-position: 130% 0; }
+  100% { background-position: -30% 0; }
+}
+
+/* Thinking skeleton lines */
+.chat-skeleton-line {
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.04) 30%,
+    rgba(167, 139, 250, 0.16) 50%,
+    rgba(255, 255, 255, 0.04) 70%
+  );
+  background-size: 220% 100%;
+  animation: chat-shimmer 1.9s linear infinite;
+}
+
+/* Empty-state aurora */
+.chat-aurora {
+  background:
+    radial-gradient(closest-side, rgba(34, 211, 238, 0.22), transparent 72%),
+    radial-gradient(closest-side at 70% 60%, rgba(139, 92, 246, 0.22), transparent 72%);
+}
 
 .chat-container-bg {
   background:
@@ -821,26 +1230,46 @@ textarea:focus {
    CHAT — Starter cards (empty state)
    ============================================ */
 .starter-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
-  padding: 11px 12px;
-  border-radius: 14px;
+  overflow: hidden;
+  padding: 14px 15px;
+  border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.012) 100%);
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 
 .starter-card:hover {
-  border-color: rgba(255, 255, 255, 0.13);
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
 }
 
 .starter-card:focus-visible {
   box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+/* Gradient border sweep along the card's top edge on hover */
+.starter-card-sweep {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  opacity: 0;
+  transform: translateX(-100%);
+  transition: opacity 0.25s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.starter-card:hover .starter-card-sweep,
+.starter-card:focus-visible .starter-card-sweep {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 /* Keyboard hint chips used across the chat composer + empty state */
@@ -1018,4 +1447,201 @@ textarea:focus {
   background: rgba(16, 185, 129, 0.1);
   border: 1.5px solid rgba(16, 185, 129, 0.3);
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+
+/* ============================================
+   CHAT — Markdown typography (reading-optimised)
+   ============================================ */
+.markdown-body {
+  overflow-wrap: anywhere;
+}
+
+/* List markers aligned to the first text baseline, not the box top */
+.markdown-body .md-li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.8);
+  list-style: none;
+}
+
+.markdown-body .md-li-task {
+  gap: 8px;
+}
+
+.markdown-body .md-li-task input[type='checkbox'] {
+  margin-top: 0.5em;
+  accent-color: #22d3ee;
+}
+
+.markdown-body .md-marker {
+  flex-shrink: 0;
+  /* Centre the marker on the first line's optical baseline */
+  margin-top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.6);
+}
+
+.markdown-body .md-ol {
+  counter-reset: md-ol;
+}
+
+.markdown-body .md-ol > .md-li {
+  counter-increment: md-ol;
+}
+
+.markdown-body .md-ol > .md-li > .md-marker {
+  position: relative;
+  margin-top: 0.3em;
+  width: 19px;
+  height: 19px;
+  border-radius: 7px;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: rgba(34, 211, 238, 0.09);
+}
+
+.markdown-body .md-ol > .md-li > .md-marker::before {
+  content: counter(md-ol);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(103, 232, 249, 0.85);
+}
+
+/* Nested lists tighten up rather than restart the rhythm */
+.markdown-body .md-li .md-ul,
+.markdown-body .md-li .md-ol {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+/* Tables: sticky header + zebra rows */
+.markdown-body .md-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.markdown-body .md-thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(19, 26, 43, 0.98);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.markdown-body .md-tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+/* Fenced code block copy affordance */
+.md-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  outline: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.md-code:hover .md-code-copy,
+.md-code:focus-within .md-code-copy {
+  opacity: 1;
+}
+
+.md-code-copy:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.md-code-copy:focus-visible {
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+}
+
+/* Touch devices have no hover — keep the affordance discoverable */
+@media (hover: none) {
+  .md-code-copy { opacity: 1; }
+  .chat-meta-row { opacity: 1; }
+}
+
+/* ============================================
+   CHAT — Mobile ergonomics
+   ============================================ */
+@media (max-width: 640px) {
+  .chat-composer-dock { border-radius: 22px; }
+
+  /* Larger tap targets on the composer controls */
+  .chat-dock-btn,
+  .chat-send-fab {
+    height: 42px;
+    width: 42px;
+  }
+
+  .chat-meta-btn {
+    height: 30px;
+    width: 30px;
+  }
+
+  .chat-turn-ai { padding-left: 10px; }
+
+  .chat-bubble-user { max-width: 88%; }
+}
+
+/* ============================================
+   CHAT — Reduced motion
+   Neutralises the shimmer / sheen / float keyframes introduced above.
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .chat-scroll {
+    scroll-behavior: auto !important;
+  }
+
+  .chat-stream-shimmer::after,
+  .chat-skeleton-line,
+  .chat-btn-sheen,
+  .chat-aurora {
+    animation: none !important;
+  }
+
+  .chat-stream-shimmer::after {
+    display: none;
+  }
+
+  .chat-skeleton-line {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .chat-token-in > * {
+    animation: none !important;
+  }
+
+  .chat-streaming .markdown-body > *:last-child::after {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .starter-card-sweep {
+    transition: none !important;
+  }
 }

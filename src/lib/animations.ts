@@ -624,3 +624,87 @@ export const starterCardVariant: Variants = {
     transition: { type: 'spring', stiffness: 300, damping: 26 },
   },
 };
+
+// ============================================
+// CHAT v3 — Immersive console (append-only; existing exports untouched)
+// ============================================
+
+/**
+ * Assistant/user turn entrance for the borderless reading column.
+ * Softer than `chatRowVariant` (no horizontal travel) because turns now span
+ * the full column width instead of arriving as bubbles from either edge.
+ */
+export const chatTurnVariant: Variants = {
+  initial: (fromUser: boolean) => ({
+    opacity: 0,
+    y: 12,
+    x: fromUser ? 10 : 0,
+  }),
+  animate: {
+    opacity: 1,
+    y: 0,
+    x: 0,
+    transition: { type: 'spring', stiffness: 400, damping: 34, mass: 0.7 },
+  },
+  exit: {
+    opacity: 0,
+    y: -6,
+    transition: { duration: 0.15 },
+  },
+};
+
+/** In-flow meta row (timestamp + copy/regenerate/feedback) under each turn. */
+export const chatMetaVariant: Variants = {
+  hidden: { opacity: 0, y: 2 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 520, damping: 34 },
+  },
+};
+
+/** Slash-command palette anchored above the composer. */
+export const slashMenuVariant: Variants = {
+  initial: { opacity: 0, y: 10, scale: 0.97 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 440, damping: 32 },
+  },
+  exit: { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.12 } },
+};
+
+/** Sticky day pill that fades in while scrolling a long transcript. */
+export const dayPillVariant: Variants = {
+  initial: { opacity: 0, y: -8, scale: 0.94 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 460, damping: 32 },
+  },
+  exit: { opacity: 0, y: -6, scale: 0.96, transition: { duration: 0.14 } },
+};
+
+/** Floating restore rail shown while focus mode hides the dashboard chrome. */
+export const focusRailVariant: Variants = {
+  initial: { opacity: 0, y: -14, filter: 'blur(6px)' },
+  animate: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { type: 'spring', stiffness: 380, damping: 30 },
+  },
+  exit: { opacity: 0, y: -10, filter: 'blur(6px)', transition: { duration: 0.16 } },
+};
+
+/** Composer dock entrance — rises into place under the transcript. */
+export const composerDockVariant: Variants = {
+  initial: { opacity: 0, y: 18 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 340, damping: 30, delay: 0.05 },
+  },
+};
