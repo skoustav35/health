@@ -234,3 +234,82 @@ export function IconPulse(p: IconProps) {
     </Svg>
   );
 }
+
+/** Enter focus mode — arrows pushing outward to the corners. */
+export function IconExpand(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M9 3.5H3.5V9M15 3.5h5.5V9M9 20.5H3.5V15M15 20.5h5.5V15" />
+    </Svg>
+  );
+}
+
+/** Leave focus mode — arrows pulling inward. */
+export function IconCollapse(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M3.5 9H9V3.5M20.5 9H15V3.5M3.5 15H9v5.5M20.5 15H15v5.5" />
+    </Svg>
+  );
+}
+
+export function IconChevronDown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="m5 9 7 7 7-7" />
+    </Svg>
+  );
+}
+
+export function IconChevronUp(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="m5 15 7-7 7 7" />
+    </Svg>
+  );
+}
+
+export function IconThumbUp(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M7 21V10.5l4.2-7.2a1.4 1.4 0 0 1 2.6.7V9h4.6a2 2 0 0 1 1.96 2.4l-1.3 7A2 2 0 0 1 17.1 20H7Z" />
+      <path d="M7 10.5H4.5A1.5 1.5 0 0 0 3 12v7a1.5 1.5 0 0 0 1.5 1.5H7" />
+    </Svg>
+  );
+}
+
+export function IconThumbDown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M17 3v10.5l-4.2 7.2a1.4 1.4 0 0 1-2.6-.7V15H5.6a2 2 0 0 1-1.96-2.4l1.3-7A2 2 0 0 1 6.9 4H17Z" />
+      <path d="M17 13.5h2.5A1.5 1.5 0 0 0 21 12V5a1.5 1.5 0 0 0-1.5-1.5H17" />
+    </Svg>
+  );
+}
+
+/** Markdown mark — bracket pair around a down-caret. */
+export function IconMarkdown(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <path d="M6 15V9l3 3.5L12 9v6" />
+      <path d="M15.5 9v4.5M15.5 13.5 17.5 15l2-1.5" />
+    </Svg>
+  );
+}
+
+export function IconSlash(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M15.5 3.5 8.5 20.5" />
+    </Svg>
+  );
+}
+
+export function IconMore(p: IconProps) {
+  return (
+    <Svg {...p} strokeWidth={p.strokeWidth ?? 2.4}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Svg>
+  );
+}

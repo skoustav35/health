@@ -19,12 +19,19 @@ interface ChatUIState {
   pendingPrompt: string | null;
   /** True while a file is dragged anywhere over the chat shell. */
   isDragging: boolean;
+  /**
+   * Opt-in immersive mode: collapses the dashboard header/nav so the transcript
+   * fills the viewport. Purely visual — the nav stays reachable through a
+   * floating restore rail, and this never persists across reloads.
+   */
+  focusMode: boolean;
 
   setDraft: (draft: string) => void;
   setAttachment: (attachment: PendingAttachment | null) => void;
   requestPrompt: (prompt: string) => void;
   clearPendingPrompt: () => void;
   setDragging: (dragging: boolean) => void;
+  setFocusMode: (focusMode: boolean) => void;
   resetComposer: () => void;
 }
 
@@ -33,11 +40,13 @@ export const useChatUIStore = create<ChatUIState>((set) => ({
   attachment: null,
   pendingPrompt: null,
   isDragging: false,
+  focusMode: false,
 
   setDraft: (draft) => set({ draft }),
   setAttachment: (attachment) => set({ attachment }),
   requestPrompt: (prompt) => set({ pendingPrompt: prompt }),
   clearPendingPrompt: () => set({ pendingPrompt: null }),
   setDragging: (isDragging) => set({ isDragging }),
+  setFocusMode: (focusMode) => set({ focusMode }),
   resetComposer: () => set({ draft: '', attachment: null, pendingPrompt: null, isDragging: false }),
 }));

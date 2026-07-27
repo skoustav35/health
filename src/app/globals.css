@@ -649,8 +649,8 @@ textarea:focus {
 .chat-bubble-user {
   background: linear-gradient(135deg, rgba(34, 211, 238, 0.16) 0%, rgba(139, 92, 246, 0.16) 100%);
   border: 1px solid rgba(34, 211, 238, 0.28);
-  border-radius: 18px 18px 5px 18px;
-  padding: 13px 17px;
+  border-radius: 20px 20px 7px 20px;
+  padding: 11px 16px;
   max-width: 100%;
   box-shadow: 0 4px 22px rgba(34, 211, 238, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(10px);
@@ -1018,4 +1018,267 @@ textarea:focus {
   background: rgba(16, 185, 129, 0.1);
   border: 1.5px solid rgba(16, 185, 129, 0.3);
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+
+/* ============================================
+   CHAT WORKSPACE — Immersive transcript surface
+   ============================================ */
+
+/* The dominant reading surface. Deep, softly lit, with an inner ring so it
+   reads as a single pane of glass rather than a bordered card. */
+.chat-surface {
+  background:
+    radial-gradient(120% 80% at 78% -8%, rgba(139, 92, 246, 0.10) 0%, transparent 58%),
+    radial-gradient(110% 75% at 12% 108%, rgba(34, 211, 238, 0.09) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(9, 13, 24, 0.86) 0%, rgba(6, 9, 18, 0.94) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 26px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* Assistant turns render as borderless prose — far easier to read for long
+   clinical output, tables and ranked differentials than a chat bubble. */
+.chat-turn-ai {
+  position: relative;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-left: 2px;
+}
+
+.chat-turn-ai::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -16px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.55), rgba(139, 92, 246, 0.35), transparent);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.group\/row:hover .chat-turn-ai::before,
+.group\/row:focus-within .chat-turn-ai::before {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .chat-turn-ai::before { left: -10px; }
+}
+
+/* Floating composer dock — sits over the transcript, not below it. */
+.chat-composer-dock {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.72) 0%, rgba(9, 13, 24, 0.86) 100%);
+  border-radius: 26px;
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+
+/* Gradient scrim behind the dock so text scrolls out of view gracefully. */
+.chat-dock-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(4, 7, 14, 0.96) 0%,
+    rgba(4, 7, 14, 0.82) 42%,
+    rgba(4, 7, 14, 0.35) 74%,
+    transparent 100%
+  );
+}
+
+/* Soft travelling sheen over the answer while tokens are still arriving. */
+.chat-stream-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-stream-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 32%,
+    rgba(34, 211, 238, 0.09) 50%,
+    transparent 68%
+  );
+  transform: translateX(-100%);
+  animation: chat-shimmer 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes chat-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Newly streamed text eases in instead of snapping. */
+.chat-token-in {
+  animation: chat-token-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chat-token-in {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* Sticky day marker that fades in while scrolling a long transcript. */
+.chat-day-pill {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(9, 13, 24, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+}
+
+/* Per-message action row. Height is reserved so revealing it never shifts
+   the transcript. */
+.chat-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 26px;
+}
+
+.chat-meta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+  min-width: 0;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.38);
+  outline: none;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.chat-meta-btn:hover {
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.chat-meta-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.5);
+}
+
+.chat-meta-btn[data-active='true'] {
+  color: rgb(52, 211, 153);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+/* Slash command palette rows */
+.chat-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  text-align: left;
+  outline: none;
+  transition: background 0.15s ease;
+}
+
+.chat-slash-item[data-active='true'] {
+  background: rgba(34, 211, 238, 0.10);
+}
+
+/* ============================================
+   CHAT — Focus mode restore rail
+   ============================================ */
+.chat-focus-rail {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(9, 13, 24, 0.86);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================
+   MARKDOWN — Reading-optimised clinical prose
+   ============================================
+   Font size lives here (not on the element classes) so callers can still
+   scale the whole block — e.g. report-detail's `[&_.markdown-body]:text-xs`,
+   which wins on specificity. */
+.markdown-body {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+
+/* Code block copy affordance */
+.md-code-shell {
+  position: relative;
+}
+
+.md-code-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  outline: none;
+  transition: opacity 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.md-code-shell:hover .md-code-copy,
+.md-code-copy:focus-visible {
+  opacity: 1;
+}
+
+.md-code-copy:hover {
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Sticky table headers inside long clinical tables */
+.markdown-body thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(12, 17, 28, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ============================================
+   CHAT — Mobile / safe-area affordances
+   ============================================ */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .chat-dock-safe {
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+}
+
+/* ============================================
+   CHAT — Reduced motion
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .chat-stream-shimmer::after,
+  .chat-btn-sheen {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .chat-token-in {
+    animation: none !important;
+  }
 }

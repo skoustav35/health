@@ -624,3 +624,87 @@ export const starterCardVariant: Variants = {
     transition: { type: 'spring', stiffness: 300, damping: 26 },
   },
 };
+
+// ============================================
+// CHAT — Turn entrance (borderless reading column)
+// ============================================
+export const chatTurnVariant: Variants = {
+  initial: (fromUser: boolean) => ({
+    opacity: 0,
+    y: 12,
+    x: fromUser ? 12 : 0,
+  }),
+  animate: {
+    opacity: 1,
+    y: 0,
+    x: 0,
+    transition: { type: 'spring', stiffness: 420, damping: 34, mass: 0.7 },
+  },
+  exit: { opacity: 0, y: -6, transition: { duration: 0.15 } },
+};
+
+// ============================================
+// CHAT — Per-message meta / action row
+// ============================================
+export const chatMetaVariant: Variants = {
+  hidden: { opacity: 0, y: 2 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 460, damping: 32 },
+  },
+};
+
+// ============================================
+// CHAT — Slash command palette
+// ============================================
+export const slashMenuVariant: Variants = {
+  initial: { opacity: 0, y: 10, scale: 0.97 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 420, damping: 30 },
+  },
+  exit: { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.13 } },
+};
+
+// ============================================
+// CHAT — Sticky day pill
+// ============================================
+export const dayPillVariant: Variants = {
+  initial: { opacity: 0, y: -8, scale: 0.94 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 440, damping: 32 },
+  },
+  exit: { opacity: 0, y: -6, scale: 0.96, transition: { duration: 0.15 } },
+};
+
+// ============================================
+// CHAT — Focus-mode restore rail
+// ============================================
+export const focusRailVariant: Variants = {
+  initial: { opacity: 0, y: -14, scale: 0.95 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring', stiffness: 400, damping: 30 },
+  },
+  exit: { opacity: 0, y: -10, scale: 0.96, transition: { duration: 0.16 } },
+};
+
+// ============================================
+// CHAT — Floating composer dock entrance
+// ============================================
+export const composerDockVariant: Variants = {
+  initial: { opacity: 0, y: 18 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 340, damping: 30, delay: 0.05 },
+  },
+};
