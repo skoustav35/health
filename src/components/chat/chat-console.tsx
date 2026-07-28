@@ -15,7 +15,6 @@ import { ChatEmptyState } from './chat-empty-state';
 import { TypingIndicator } from './typing-indicator';
 import { ImageLightbox } from './image-lightbox';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
-import { useFillViewport } from '@/hooks/use-fill-viewport';
 import { jumpPillVariant, dayPillVariant } from '@/lib/animations';
 import { IconAlert, IconClose, IconArrowDown, IconImage } from './chat-icons';
 import { readAttachment, validateAttachment } from '@/lib/chat-attachment';
@@ -68,9 +67,6 @@ export function ChatConsole() {
   const streamTick = lastMessage?.role === 'assistant' ? lastMessage.content.length : 0;
   const { scrollRef, contentRef, isPinned, unreadCount, scrollToBottom, handleScroll } =
     useStickToBottom<HTMLDivElement>({ messageCount: messages.length, contentKey: streamTick });
-
-  // Fit the workspace to the space actually left below the dashboard chrome.
-  const { ref: shellRef, height: shellHeight } = useFillViewport<HTMLDivElement>();
 
   /* ------------------------------------------------------------------ *
    * Session expiry watchdog (unchanged behaviour)
@@ -256,19 +252,29 @@ export function ChatConsole() {
    * Presentation: measured composer height, scroll progress, day rail
    * ------------------------------------------------------------------ */
   const composerWrapRef = useRef<HTMLDivElement>(null);
-  const transcriptRef = useRef<HTMLDivElement>(null);
   const [composerH, setComposerH] = useState(84);
 
   // The composer floats over the transcript, so the reading column's bottom
   // padding has to track its real height (it grows with the textarea, the
   // staged attachment card and the suggestion chips).
+  //
+  // `contentRect` reports the *content box*, which excludes the wrapper's own
+  // `pb-3`/`sm:pb-4`. Using it left the last message sitting 12–16px under the
+  // composer. `offsetHeight` is the border box, which is what actually overlaps
+  // the transcript.
   useEffect(() => {
     const el = composerWrapRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => {
-      const h = Math.round(entry.contentRect.height);
-      setComposerH((prev) => (Math.abs(prev - h) > 1 ? h : prev));
-    });
+    if (!el) return;
+
+    const read = () => {
+      const h = Math.round(el.offsetHeight);
+      if (h > 0) setComposerH((prev) => (Math.abs(prev - h) > 1 ? h : prev));
+    };
+
+    read();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -327,16 +333,19 @@ export function ChatConsole() {
   const showDayPill = overflows && scrolling && !!activeDay && messages.length > 0;
 
   return (
+    /**
+     * No measured height, by design.
+     *
+     * The dashboard shell is a fixed-height flex column on this route, so
+     * `flex-1 min-h-0` resolves to exactly the space left over after the
+     * header and nav — a value the browser recalculates on every reflow,
+     * including mid-way through the chrome collapse animation. The previous
+     * one-shot `getBoundingClientRect()` measurement was what left the console
+     * cropped whenever it ran before that animation settled.
+     */
     <div
-      ref={shellRef}
-      style={
-        {
-          ...(shellHeight ? { height: shellHeight } : undefined),
-          maxHeight: '100dvh',
-          '--composer-h': `${composerH}px`,
-        } as React.CSSProperties
-      }
-      className="relative flex min-h-[420px] flex-col gap-2"
+      style={{ '--composer-h': `${composerH}px` } as React.CSSProperties}
+      className="relative flex min-h-0 flex-1 flex-col gap-2"
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -361,7 +370,7 @@ export function ChatConsole() {
       />
 
       {/* Transcript — the dominant surface; the composer floats inside it */}
-      <div ref={transcriptRef} className="chat-surface relative min-h-0 flex-1 overflow-hidden rounded-[28px]">
+      <div className="chat-surface relative min-h-0 flex-1 overflow-hidden rounded-[28px]">
         <div
           ref={scrollRef}
           onScroll={onTranscriptScroll}

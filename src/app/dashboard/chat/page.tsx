@@ -26,7 +26,7 @@ const chatEnterVariants: Variants = {
 function TabLoadingFallback() {
   return (
     <div
-      className="flex h-[calc(100dvh-8rem)] min-h-[420px] animate-pulse flex-col gap-2"
+      className="flex min-h-0 flex-1 animate-pulse flex-col gap-2"
       aria-busy="true"
       aria-label="Loading clinical chat"
     >
@@ -57,7 +57,7 @@ export default function ChatPage() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
-        className="h-full"
+        className="flex min-h-0 flex-1 flex-col"
         variants={chatEnterVariants}
         initial="initial"
         animate="animate"

@@ -11,6 +11,7 @@ import { ProfileCard } from './profile-card';
 import { LowCreditAlert } from '@/components/billing/low-credit-alert';
 import { ErrorBoundary } from '@/components/layout/error-boundary';
 import { DailyStreakTracker } from '@/components/dashboard/daily-streak-tracker';
+import { useViewportHeight } from '@/hooks/use-viewport-height';
 import { TabId } from '@/types';
 import { springTransition, focusRailVariant } from '@/lib/animations';
 
@@ -44,6 +45,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const focusMode = useChatUIStore((s) => s.focusMode);
   const setFocusMode = useChatUIStore((s) => s.setFocusMode);
   const immersive = isChat && focusMode;
+
+  // Publishes `--app-vh` so the chat shell can size itself against the real
+  // visual viewport (mobile chrome / on-screen keyboard aware) instead of a
+  // one-shot measurement that goes stale when the chrome above it collapses.
+  useViewportHeight();
 
   /**
    * `overflow: hidden` is only needed *while* the chrome height animates —
@@ -105,12 +111,25 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const exitFocusMode = useCallback(() => setFocusMode(false), [setFocusMode]);
 
   return (
-    <div className="min-h-screen bg-transparent text-white">
+    /**
+     * On the chat route the shell becomes a fixed-height flex column so the
+     * transcript can claim "whatever is left" via `flex-1` — a value the
+     * browser recomputes on every reflow, including while the header/nav
+     * collapse animation is still running. Every other route keeps the old
+     * `min-h-screen` document flow and scrolls normally.
+     */
+    <div
+      className={`bg-transparent text-white ${
+        isChat ? 'flex h-[var(--app-vh,100dvh)] flex-col overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       <AnimatePresence initial={false}>
         {!immersive && (
           <motion.header
             key="dash-header"
-            className={`sticky top-4 z-50 mx-auto max-w-7xl px-4 sm:px-6 ${isChat ? 'mb-3' : 'mb-6'} ${chromeClip}`}
+            className={`z-50 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
+              isChat ? 'mt-4 mb-3 shrink-0' : 'sticky top-4 mb-6'
+            } ${chromeClip}`}
             initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
@@ -146,7 +165,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {!immersive && (
           <motion.nav
             key="dash-nav"
-            className={`sticky top-[88px] z-40 mx-auto max-w-7xl px-4 sm:px-6 ${isChat ? 'mb-3' : 'mb-8'} ${chromeClip}`}
+            className={`z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
+              isChat ? 'mb-3 shrink-0' : 'sticky top-[88px] mb-8'
+            } ${chromeClip}`}
             initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
@@ -246,8 +267,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className={`mx-auto h-full w-full max-w-7xl px-4 sm:px-6 ${
-          isChat ? (immersive ? 'py-2 pt-1.5' : 'py-3') : 'py-8'
+        className={`mx-auto w-full max-w-7xl px-4 sm:px-6 ${
+          isChat
+            ? `flex min-h-0 flex-1 flex-col ${immersive ? 'pb-2 pt-1.5' : 'pb-3 pt-0'}`
+            : 'py-8'
         }`}
       >
         {!isChat && (
@@ -304,37 +327,41 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <ErrorBoundary>
           {children}
         </ErrorBoundary>
-
-        <AnimatePresence>
-          {showAuthPrompt && (
-            <motion.div
-              initial={{ opacity: 0, y: 50, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] p-4 bg-violet-600/90 backdrop-blur-xl border border-violet-400/30 rounded-2xl shadow-2xl flex items-center gap-4 w-[90%] max-w-sm"
-            >
-              <div className="flex-1">
-                <h4 className="text-white font-bold text-sm mb-1">Sign in to save progress</h4>
-                <p className="text-white/70 text-xs leading-relaxed">Guest sessions are temporary. Create an account to permanently store your reports and unlock cloud sync.</p>
-              </div>
-              <button 
-                onClick={() => router.push('/login')}
-                className="px-4 py-2 bg-white text-violet-600 font-bold text-xs rounded-xl hover:bg-violet-50 transition-colors shadow-lg"
-              >
-                Sign In
-              </button>
-              <button 
-                onClick={() => setShowAuthPrompt(false)}
-                className="absolute -top-2 -right-2 w-6 h-6 flex items-center justify-center bg-black/50 hover:bg-black/80 rounded-full text-white/50 hover:text-white transition-colors"
-              >
-                ×
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <LowCreditAlert />
       </main>
+
+      {/* Viewport-level overlays.
+          These are `position: fixed` and must stay OUTSIDE <main>: on the chat
+          route <main> is a flex child of an `overflow-hidden` column, which
+          would clip them. As siblings they always resolve against the viewport. */}
+      <AnimatePresence>
+        {showAuthPrompt && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex w-[90%] max-w-sm items-center gap-4 rounded-2xl border border-violet-400/30 bg-violet-600/90 p-4 shadow-2xl backdrop-blur-xl"
+          >
+            <div className="flex-1">
+              <h4 className="text-white font-bold text-sm mb-1">Sign in to save progress</h4>
+              <p className="text-white/70 text-xs leading-relaxed">Guest sessions are temporary. Create an account to permanently store your reports and unlock cloud sync.</p>
+            </div>
+            <button
+              onClick={() => router.push('/login')}
+              className="px-4 py-2 bg-white text-violet-600 font-bold text-xs rounded-xl hover:bg-violet-50 transition-colors shadow-lg"
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => setShowAuthPrompt(false)}
+              className="absolute -top-2 -right-2 w-6 h-6 flex items-center justify-center bg-black/50 hover:bg-black/80 rounded-full text-white/50 hover:text-white transition-colors"
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <LowCreditAlert />
     </div>
   );
 }
