@@ -85,6 +85,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     if (!pathname.startsWith('/dashboard/chat')) setFocusMode(false);
   }, [pathname, setFocusMode]);
 
+  // Auto-enter focus mode when navigating to the chat tab so the transcript
+  // claims every vertical pixel immediately. The floating focus rail keeps
+  // the other tabs one click away.
+  useEffect(() => {
+    if (pathname.startsWith('/dashboard/chat')) setFocusMode(true);
+  }, [pathname, setFocusMode]);
+
   // Esc always returns the chrome, from anywhere on the page.
   useEffect(() => {
     if (!immersive) return;
@@ -109,7 +116,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="flex h-16 items-center justify-between rounded-2xl border border-white/[0.05] bg-white/[0.02] px-5 sm:px-6 backdrop-blur-3xl shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
+            <div className="glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.025] px-5 sm:px-6 backdrop-blur-[28px] saturate-150 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.02)] transition-shadow duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08),0_0_24px_rgba(34,211,238,0.06)]">
               <div className="flex items-center gap-3">
                 <motion.div
                   className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 shadow-[0_0_20px_rgba(34,211,238,0.2)]"
@@ -145,7 +152,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] px-3 sm:px-4 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)]">
+            <div className="glass-chrome-sweep relative rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3 sm:px-4 backdrop-blur-[28px] saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.02)] transition-shadow duration-500 hover:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08),0_0_20px_rgba(139,92,246,0.05)]">
               <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1 overflow-x-auto py-2">
                 {tabs.map((tab) => (
                   <motion.button
@@ -240,7 +247,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <main
         id="main-content"
         className={`mx-auto h-full w-full max-w-7xl px-4 sm:px-6 ${
-          isChat ? (immersive ? 'py-2' : 'py-3') : 'py-8'
+          isChat ? (immersive ? 'py-2 pt-1.5' : 'py-3') : 'py-8'
         }`}
       >
         {!isChat && (
