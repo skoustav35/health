@@ -356,6 +356,8 @@ export function ChatConsole() {
         onNewSession={handleNewSession}
         focusMode={focusMode}
         onToggleFocusMode={toggleFocusMode}
+        immersive={focusMode}
+        user={user}
       />
 
       {/* Transcript — the dominant surface; the composer floats inside it */}

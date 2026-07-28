@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CREDIT_COSTS } from '@/types';
+import type { User as FirebaseUser } from 'firebase/auth';
 import {
   IconStethoscope,
   IconClock,
@@ -61,6 +62,11 @@ interface ChatHeaderProps {
   /** Presentation-only immersive toggle owned by chat-ui-store. */
   focusMode: boolean;
   onToggleFocusMode: () => void;
+  /** When true, the dashboard chrome is collapsed — render a compact
+   *  credits + profile capsule so the user never loses access. */
+  immersive?: boolean;
+  /** Firebase user — needed for the compact capsule initials + email. */
+  user?: FirebaseUser | null;
 }
 
 const COMPLIANCE_TEXT =
@@ -80,6 +86,8 @@ export function ChatHeader({
   onNewSession,
   focusMode,
   onToggleFocusMode,
+  immersive = false,
+  user = null,
 }: ChatHeaderProps) {
   const { label, ratio, urgent } = useCountdown(sessionExpiresAt);
   const [overflowOpen, setOverflowOpen] = useState(false);
@@ -135,41 +143,56 @@ export function ChatHeader({
       )}
 
       <div className="flex min-h-[44px] items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3.5">
-        {/* Identity + live status */}
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-400/20 bg-gradient-to-br from-cyan-500/15 to-violet-600/15">
-            <IconStethoscope size={14} className="text-cyan-300" />
-            {isSending && (
-              <motion.span
-                className="absolute inset-0 rounded-lg border border-cyan-400/40"
-                animate={{ scale: [1, 1.22], opacity: [0.7, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }}
-                aria-hidden
-              />
-            )}
-          </div>
+        {/* Identity + live status — hidden in immersive to reclaim space */}
+        {!immersive && (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-400/20 bg-gradient-to-br from-cyan-500/15 to-violet-600/15">
+              <IconStethoscope size={14} className="text-cyan-300" />
+              {isSending && (
+                <motion.span
+                  className="absolute inset-0 rounded-lg border border-cyan-400/40"
+                  animate={{ scale: [1, 1.22], opacity: [0.7, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }}
+                  aria-hidden
+                />
+              )}
+            </div>
 
-          <div className="flex min-w-0 items-center gap-2">
-            <h2 className="hidden truncate text-[13px] font-semibold tracking-tight text-white/90 sm:block">
-              Clinical Chat
-            </h2>
-            <span className="hidden h-3 w-px bg-white/[0.08] sm:block" aria-hidden />
-            <span className="flex shrink-0 items-center gap-1.5">
-              <motion.span
-                className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
-                animate={isSending ? { opacity: [0.4, 1, 0.4] } : { opacity: 1 }}
-                transition={{ duration: 1.2, repeat: isSending ? Infinity : 0 }}
-                aria-hidden
-              />
-              <span className={`text-[11px] font-medium ${status.tone}`}>{status.text}</span>
-            </span>
-            {messageCount > 0 && (
-              <span className="hidden shrink-0 text-[11px] tabular-nums text-white/25 lg:inline">
-                · {messageCount} message{messageCount === 1 ? '' : 's'}
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="hidden truncate text-[13px] font-semibold tracking-tight text-white/90 sm:block">
+                Clinical Chat
+              </h2>
+              <span className="hidden h-3 w-px bg-white/[0.08] sm:block" aria-hidden />
+              <span className="flex shrink-0 items-center gap-1.5">
+                <motion.span
+                  className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                  animate={isSending ? { opacity: [0.4, 1, 0.4] } : { opacity: 1 }}
+                  transition={{ duration: 1.2, repeat: isSending ? Infinity : 0 }}
+                  aria-hidden
+                />
+                <span className={`text-[11px] font-medium ${status.tone}`}>{status.text}</span>
               </span>
-            )}
+              {messageCount > 0 && (
+                <span className="hidden shrink-0 text-[11px] tabular-nums text-white/25 lg:inline">
+                  · {messageCount} message{messageCount === 1 ? '' : 's'}
+                </span>
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* In immersive mode, status indicator at the leading edge */}
+        {immersive && (
+          <span className="flex shrink-0 items-center gap-1.5">
+            <motion.span
+              className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+              animate={isSending ? { opacity: [0.4, 1, 0.4] } : { opacity: 1 }}
+              transition={{ duration: 1.2, repeat: isSending ? Infinity : 0 }}
+              aria-hidden
+            />
+            <span className={`text-[11px] font-medium ${status.tone}`}>{status.text}</span>
+          </span>
+        )}
 
         {/* Session state chip */}
         <div
@@ -194,17 +217,43 @@ export function ChatHeader({
           </span>
         </div>
 
-        {/* Compliance chip — full text on hover, so the strip costs no row */}
-        <div className="chat-compliance-chip group/comp" tabIndex={0} aria-label={COMPLIANCE_TEXT}>
-          <IconShieldCheck size={11} className="shrink-0" />
-          <span className="hidden xl:inline">Educational use only</span>
-          <span className="chat-compliance-tip" role="tooltip">
-            {COMPLIANCE_TEXT}
-          </span>
-        </div>
+        {/* Compliance chip — hidden in immersive mode for space; always safe to hide */}
+        {!immersive && (
+          <div className="chat-compliance-chip group/comp" tabIndex={0} aria-label={COMPLIANCE_TEXT}>
+            <IconShieldCheck size={11} className="shrink-0" />
+            <span className="hidden xl:inline">Educational use only</span>
+            <span className="chat-compliance-tip" role="tooltip">
+              {COMPLIANCE_TEXT}
+            </span>
+          </div>
+        )}
 
-        {/* Actions */}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        {/* Compact credits + profile capsule — visible only in immersive mode
+            so the user never loses access to their identity or balance while the
+            dashboard chrome is collapsed. */}
+        {immersive && credits != null && user && (
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {/* Credits chip */}
+            <div className="flex items-center gap-1.5 rounded-lg border border-cyan-500/20 bg-cyan-500/[0.07] px-2 py-1">
+              <span className="text-[10px]">✦</span>
+              <span className="text-[11px] font-bold tabular-nums text-cyan-300">{credits}</span>
+            </div>
+            {/* Profile avatar */}
+            <motion.div
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-600 text-[10px] font-bold shadow-[0_0_8px_rgba(139,92,246,0.2)]"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.94 }}
+              title={user.displayName || user.email || 'User'}
+            >
+              {user.displayName
+                ? user.displayName.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
+                : user.email?.[0]?.toUpperCase() || '?'}
+            </motion.div>
+          </div>
+        )}
+
+        {/* Actions — no ml-auto in immersive mode (compact capsule owns it) */}
+        <div className={`${immersive ? '' : 'ml-auto '}flex shrink-0 items-center gap-1.5`}>
           {/* Segmented group (sm and up) */}
           <div className="hidden items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.02] p-1 sm:flex">
             <AnimatePresence initial={false}>
