@@ -1,7 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+
+/** Portal mounting is a static client/server fact — nothing to subscribe to. */
+const subscribeNoop = () => () => {};
 
 interface ImageLightboxProps {
   src: string | null;
@@ -9,8 +13,31 @@ interface ImageLightboxProps {
   onClose: () => void;
 }
 
-/** Full-bleed preview for attached medical images. */
+/**
+ * Full-bleed preview for attached medical images.
+ *
+ * Rendered through a portal to `document.body`. The chat tab animates
+ * `transform` and sets `will-change`, both of which make an ancestor the
+ * containing block for `position: fixed` descendants — so without the portal
+ * this overlay would be positioned against (and clipped by) the chat shell
+ * instead of the viewport.
+ */
 export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
+  // Portals need a DOM target, which doesn't exist during SSR. This returns
+  // false on the server and during hydration, then true on the client — with no
+  // setState-in-effect cascade.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+
+  // Prevent the page behind the overlay from scrolling while it's open.
+  useEffect(() => {
+    if (!src) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [src]);
+
   useEffect(() => {
     if (!src) return;
     const onKey = (e: KeyboardEvent) => {
@@ -20,7 +47,9 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [src, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {src && (
         <motion.div
@@ -61,6 +90,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
