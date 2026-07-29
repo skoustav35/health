@@ -135,20 +135,28 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.025] px-5 sm:px-6 backdrop-blur-[28px] saturate-150 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.02)] transition-shadow duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08),0_0_24px_rgba(34,211,238,0.06)]">
+            <div className="glass-luxury-shell glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl px-5 sm:px-6 shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_20px_56px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_-1px_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.12)]">
+              <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent pointer-events-none" />
               <div className="flex items-center gap-3">
                 <motion.div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 shadow-[0_0_20px_rgba(34,211,238,0.2)]"
-                  whileHover={{ scale: 1.05, rotate: 5 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-violet-600 to-indigo-600 shadow-[0_0_24px_rgba(34,211,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.4)] border border-white/20"
+                  whileHover={{ scale: 1.06, rotate: 6 }}
+                  whileTap={{ scale: 0.94 }}
                 >
-                  <span className="text-xl font-bold">M</span>
+                  <span className="text-xl font-black tracking-tight text-white drop-shadow-md">M</span>
+                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse" />
                 </motion.div>
-                <div>
-                  <h1 className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-lg font-bold text-transparent">
-                    MediScan AI
-                  </h1>
-                  <p className="text-[10px] uppercase tracking-wider text-white/40">by Koustav Sarkar</p>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <h1 className="bg-gradient-to-r from-cyan-300 via-cyan-400 to-violet-300 bg-clip-text text-lg font-extrabold text-transparent tracking-tight">
+                      MediScan AI
+                    </h1>
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      AI Online
+                    </span>
+                  </div>
+                  <p className="text-[10px] uppercase tracking-widest text-white/50 font-medium">by Koustav Sarkar</p>
                 </div>
               </div>
 
@@ -173,8 +181,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="glass-chrome-sweep relative rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3 sm:px-4 backdrop-blur-[28px] saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.02)] transition-shadow duration-500 hover:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08),0_0_20px_rgba(139,92,246,0.05)]">
-              <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1 overflow-x-auto py-2">
+            <div className="glass-luxury-shell glass-chrome-sweep relative rounded-2xl px-3 sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
+              <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-violet-400/35 to-transparent pointer-events-none" />
+              <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1.5 overflow-x-auto py-2">
                 {tabs.map((tab) => (
                   <motion.button
                     key={tab.id}
@@ -182,25 +191,32 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     aria-selected={activeTab === tab.id}
                     onClick={() => handleTabChange(tab.path)}
                     className={`relative whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
-                      activeTab === tab.id ? 'text-white' : 'text-white/40 hover:text-white/70'
+                      activeTab === tab.id ? 'text-white' : 'text-white/45 hover:text-white/80'
                     }`}
                     whileHover={{ y: -1, scale: 1.02 }}
                     whileTap={{ y: 0, scale: 0.98 }}
                   >
                     <span className="relative z-10 flex items-center gap-2.5">
-                      <span className={`inline-flex min-w-9 items-center justify-center rounded-md border px-2 py-1 text-[10px] font-bold tracking-wide ${
+                      <span className={`inline-flex min-w-9 items-center justify-center rounded-lg border px-2 py-1 text-[10px] font-bold tracking-wide shadow-sm transition-all ${
                         tab.premium
-                          ? 'border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300'
-                          : 'border-white/10 bg-white/5'
+                          ? 'border-cyan-400/40 bg-gradient-to-r from-cyan-500/25 via-violet-500/25 to-indigo-500/25 text-cyan-200 shadow-[0_0_15px_rgba(34,211,238,0.2)]'
+                          : activeTab === tab.id
+                          ? 'border-white/20 bg-white/10 text-white'
+                          : 'border-white/10 bg-white/5 text-white/70'
                       }`}>
                         {tab.icon}
                       </span>
-                      <span className="hidden sm:inline">{tab.label}</span>
+                      <span className="hidden sm:inline font-bold tracking-tight">{tab.label}</span>
+                      {tab.premium && (
+                        <span className="hidden md:inline-flex items-center rounded-full bg-gradient-to-r from-cyan-500/30 to-violet-500/30 border border-cyan-400/30 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-widest text-cyan-300">
+                          PRO
+                        </span>
+                      )}
                     </span>
                     {activeTab === tab.id && (
                       <motion.div
                         layoutId="activeTabIndicator"
-                        className="absolute inset-0 rounded-xl border border-cyan-500/30 bg-white/[0.05] shadow-[0_0_15px_rgba(34,211,238,0.1)]"
+                        className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/25 via-violet-500/25 to-cyan-500/25 shadow-[0_0_24px_rgba(34,211,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.35)]"
                         transition={springTransition}
                         style={{ willChange: 'transform' }}
                       />
@@ -225,11 +241,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             animate="animate"
             exit="exit"
           >
-            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-slate-950/85 p-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl scrollbar-none">
+            <div className="glass-luxury-shell flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] backdrop-blur-3xl scrollbar-none">
               <motion.button
                 type="button"
                 onClick={exitFocusMode}
-                className="flex min-h-0 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/[0.12] px-3 py-1.5 text-[11px] font-semibold text-cyan-200 outline-none transition-colors hover:bg-cyan-500/20 focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+                className="flex min-h-0 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/20 px-3 py-1.5 text-[11px] font-bold text-cyan-200 outline-none transition-colors hover:bg-cyan-500/30 focus-visible:ring-2 focus-visible:ring-cyan-400/70 shadow-sm"
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.96 }}
                 title="Show tabs (Esc)"
