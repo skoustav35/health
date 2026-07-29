@@ -216,7 +216,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     {activeTab === tab.id && (
                       <motion.div
                         layoutId="activeTabIndicator"
-                        className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/25 via-violet-500/25 to-cyan-500/25 shadow-[0_0_24px_rgba(34,211,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.35)]"
+                        className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/35 via-violet-500/35 to-cyan-500/35 shadow-[0_0_24px_rgba(34,211,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-3xl"
                         transition={springTransition}
                         style={{ willChange: 'transform' }}
                       />
