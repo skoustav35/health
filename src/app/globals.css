@@ -381,6 +381,10 @@ textarea:focus {
     inset 0 -1px 1px rgba(255, 255, 255, 0.04),
     0 0 0 1px rgba(255, 255, 255, 0.03);
   transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+  /* Own stacking context so backdrop samples page content, not siblings */
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .glass-luxury-shell:hover {
@@ -390,6 +394,97 @@ textarea:focus {
     inset 0 1px 1px rgba(255, 255, 255, 0.24),
     inset 0 -1px 1px rgba(255, 255, 255, 0.06),
     0 0 28px rgba(34, 211, 238, 0.08);
+}
+
+/*
+ * Sticky dashboard chrome (title bar + tab switcher).
+ *
+ * Content scrolls underneath these bars. A near-transparent white wash alone
+ * cannot hide sharp text if backdrop-filter is weak or unsupported, so we:
+ *  1) Tint with the app background color at high alpha (readable fallback).
+ *  2) Apply a strong backdrop blur on the shell itself.
+ *  3) Frost the full sticky slot (gutters + top offset) via .glass-sticky-slot.
+ *
+ * CRITICAL: never put CSS `filter` (incl. blur(0px) from Framer Motion) on an
+ * ancestor of these nodes — it creates a filter containing block and disables
+ * backdrop-filter on descendants in Chromium/WebKit/Firefox.
+ */
+.glass-sticky-chrome {
+  /* Layered: frosted gradient over solid app-bg tint (fallback when blur fails) */
+  background-color: rgba(10, 14, 26, 0.82);
+  background-image: linear-gradient(
+    180deg,
+    rgba(22, 32, 52, 0.72) 0%,
+    rgba(12, 18, 32, 0.68) 45%,
+    rgba(10, 14, 26, 0.78) 100%
+  );
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.05);
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* Full sticky region frost: covers side gutters and the gap above the pill
+   so scrolling content never peeks through unblurred around the shell.
+   Fade is done via alpha in the gradient (not mask-image) so backdrop-filter
+   is not disabled by mask compositing in WebKit. */
+.glass-sticky-slot {
+  position: relative;
+  isolation: isolate;
+}
+
+.glass-sticky-slot::before {
+  content: '';
+  position: absolute;
+  /* Cover the full sticky box including horizontal padding gutters */
+  inset: 0 0 auto 0;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 26, 0.94) 0%,
+    rgba(10, 14, 26, 0.82) 55%,
+    rgba(10, 14, 26, 0.45) 82%,
+    rgba(10, 14, 26, 0) 100%
+  );
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+}
+
+.glass-sticky-slot > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Nav slot sits under the header — slightly shorter fade, same frost guarantee */
+.glass-sticky-slot--nav::before {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 26, 0.9) 0%,
+    rgba(10, 14, 26, 0.75) 50%,
+    rgba(10, 14, 26, 0.35) 82%,
+    rgba(10, 14, 26, 0) 100%
+  );
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-sticky-chrome {
+    background-color: rgba(10, 14, 26, 0.96);
+    background-image: none;
+  }
+  .glass-sticky-slot::before {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 14, 26, 0.96) 0%,
+      rgba(10, 14, 26, 0.9) 70%,
+      rgba(10, 14, 26, 0) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .glass-luxury-pill {

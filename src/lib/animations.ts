@@ -688,15 +688,15 @@ export const dayPillVariant: Variants = {
 };
 
 /** Floating restore rail shown while focus mode hides the dashboard chrome. */
+/** No CSS `filter` — ancestors with filter break backdrop-filter on glass chrome. */
 export const focusRailVariant: Variants = {
-  initial: { opacity: 0, y: -14, filter: 'blur(6px)' },
+  initial: { opacity: 0, y: -14 },
   animate: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: { type: 'spring', stiffness: 380, damping: 30 },
   },
-  exit: { opacity: 0, y: -10, filter: 'blur(6px)', transition: { duration: 0.16 } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.16 } },
 };
 
 /** Composer dock entrance — rises into place under the transcript. */
