@@ -225,12 +225,17 @@ export const SymptomChecker = () => {
             />
           </div>
 
-          <div className="p-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-              {/* Left: Category tabs + Symptoms */}
-              <div className="lg:col-span-2 space-y-8">
-                {/* Category Tabs */}
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+          <div className="p-4 sm:p-6 lg:p-8">
+            <div className="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)_340px] gap-6 lg:gap-8">
+              {/* Dedicated category sidepane */}
+              <aside className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 shadow-2xl shadow-black/20">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.12),transparent_38%)]" />
+                <div className="relative z-10 mb-5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-cyan-300/60">Symptom regions</p>
+                  <h3 className="mt-2 text-lg font-bold text-white">Choose a body system</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-white/35">Organized side tabs keep the checker clean while preserving fast triage entry.</p>
+                </div>
+                <div className="relative z-10 space-y-2">
                   {SYMPTOM_CATEGORIES.map((cat) => {
                     const isActive = activeCategory === cat.id;
                     const selectedInCat = selectedSymptoms.filter((s) =>
@@ -240,10 +245,10 @@ export const SymptomChecker = () => {
                       <button
                         key={cat.id}
                         onClick={() => setActiveCategory(cat.id)}
-                        className={`group relative flex items-center gap-2.5 whitespace-nowrap rounded-xl px-5 py-3 text-base font-semibold transition-all duration-300 ${
+                        className={`group relative flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-semibold transition-all duration-300 ${
                           isActive
-                            ? `bg-gradient-to-r ${cat.gradient} text-white shadow-lg`
-                            : 'text-white/30 hover:text-white/55 hover:bg-white/[0.03]'
+                            ? `border-white/20 bg-gradient-to-r ${cat.gradient} text-white shadow-lg`
+                            : 'border-white/[0.06] bg-white/[0.025] text-white/45 hover:border-white/[0.12] hover:bg-white/[0.06] hover:text-white/75'
                         }`}
                         style={isActive ? { boxShadow: `0 0 24px ${cat.glow}` } : undefined}
                       >
@@ -253,11 +258,14 @@ export const SymptomChecker = () => {
                             style={{ background: cat.glow }}
                           />
                         )}
-                        <span className="relative z-10 flex items-center gap-2.5">
-                          <span className="scale-110">{cat.icon}</span>
-                          {cat.name}
+                        <span className="relative z-10 flex w-full items-center gap-3">
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isActive ? 'bg-white/20' : 'bg-white/[0.05] text-white/45 group-hover:text-white/75'}`}>{cat.icon}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate">{cat.name}</span>
+                            <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.16em] opacity-55">{cat.symptoms.length} prompts</span>
+                          </span>
                           {selectedInCat > 0 && (
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[10px] font-bold">
+                            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/20 px-2 text-[10px] font-bold">
                               {selectedInCat}
                             </span>
                           )}
@@ -266,6 +274,27 @@ export const SymptomChecker = () => {
                     );
                   })}
                 </div>
+                <div className="relative z-10 mt-5 rounded-2xl border border-cyan-400/10 bg-cyan-400/[0.04] p-3">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200/50">
+                    <span>Completion</span>
+                    <span>{Math.round(completeness)}%</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                    <motion.div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-500" animate={{ width: `${completeness}%` }} />
+                  </div>
+                </div>
+              </aside>
+
+              {/* Center: Symptoms and configuration */}
+              <div className="space-y-7">
+                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
+                  <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/35">Active group</p>
+                      <h3 className="mt-1 flex items-center gap-2 text-2xl font-bold text-white"><span className={`inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br ${activeCat.gradient}`}>{activeCat.icon}</span>{activeCat.name}</h3>
+                    </div>
+                    <p className="max-w-sm text-xs leading-relaxed text-white/35">Tap symptoms to add them, then tune severity and duration in the clinical detail panel.</p>
+                  </div>
 
                 {/* Symptom Chips */}
                 <AnimatePresence mode="wait">
@@ -342,6 +371,7 @@ export const SymptomChecker = () => {
                     })}
                   </motion.div>
                 </AnimatePresence>
+                </div>
 
                 {/* Config Panel */}
                 <AnimatePresence>
@@ -449,7 +479,7 @@ export const SymptomChecker = () => {
               </div>
 
               {/* Right: Assessment Sidebar */}
-              <div className="lg:border-l border-white/[0.06] lg:pl-10 space-y-6">
+              <aside className="space-y-6 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5 shadow-2xl shadow-black/20">
                 <div className="flex items-center gap-2.5">
                   <div className="h-7 w-[2.5px] rounded-full bg-gradient-to-b from-cyan-500 to-violet-500" />
                   <h3 className="text-base font-bold text-white/70 uppercase tracking-wider">Assessment</h3>
@@ -600,7 +630,7 @@ export const SymptomChecker = () => {
                     </p>
                   </div>
                 </div>
-              </div>
+              </aside>
             </div>
           </div>
         </div>
