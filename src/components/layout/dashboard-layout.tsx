@@ -13,7 +13,7 @@ import { ErrorBoundary } from '@/components/layout/error-boundary';
 import { DailyStreakTracker } from '@/components/dashboard/daily-streak-tracker';
 import { useViewportHeight } from '@/hooks/use-viewport-height';
 import { TabId } from '@/types';
-import { springTransition } from '@/lib/animations';
+import { springTransition, focusRailVariant } from '@/lib/animations';
 
 const tabs: { id: TabId; path: string; label: string; icon: string; premium?: boolean }[] = [
   { id: 'diagnostic', path: '/dashboard/diagnostic', label: 'Diagnostic Lab', icon: 'LAB' },
@@ -128,15 +128,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <motion.header
             key="dash-header"
             className={`z-50 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
-              isChat ? 'mt-4 mb-3 shrink-0' : 'sticky top-0 pt-4 mb-6 glass-sticky-slot'
+              isChat ? 'mt-4 mb-3 shrink-0' : 'sticky top-4 mb-6'
             } ${chromeClip}`}
-            initial={isChat ? { opacity: 0, height: 0 } : false}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0, transition: { duration: 0.22 } }}
+            initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+            exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            style={{ filter: 'none' }}
           >
-            <div className="glass-luxury-shell glass-sticky-chrome glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl px-5 sm:px-6 shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_20px_56px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_-1px_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.12)]">
+            <div className="glass-luxury-shell glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl px-5 sm:px-6 shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_20px_56px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_-1px_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.12)]">
               <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent pointer-events-none" />
               <div className="flex items-center gap-3">
                 <motion.div
@@ -175,15 +174,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <motion.nav
             key="dash-nav"
             className={`z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
-              isChat ? 'mb-3 shrink-0' : 'sticky top-[80px] mb-8 glass-sticky-slot glass-sticky-slot--nav'
+              isChat ? 'mb-3 shrink-0' : 'sticky top-[88px] mb-8'
             } ${chromeClip}`}
-            initial={isChat ? { opacity: 0, height: 0 } : false}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0, transition: { duration: 0.2 } }}
+            initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+            exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            style={{ filter: 'none' }}
           >
-            <div className="glass-luxury-shell glass-sticky-chrome glass-chrome-sweep relative rounded-2xl px-3 sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
+            <div className="glass-luxury-shell glass-chrome-sweep relative rounded-2xl px-3 sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
               <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-violet-400/35 to-transparent pointer-events-none" />
               <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1.5 overflow-x-auto py-2">
                 {tabs.map((tab) => (
@@ -238,12 +236,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <motion.div
             key="focus-rail"
             className="fixed inset-x-0 top-2 z-[70] flex justify-center px-3"
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } }}
-            exit={{ opacity: 0, y: -10, transition: { duration: 0.16 } }}
-            style={{ filter: 'none' }}
+            variants={focusRailVariant}
+            initial="initial"
+            animate="animate"
+            exit="exit"
           >
-            <div className="glass-luxury-shell glass-sticky-chrome flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] scrollbar-none">
+            <div className="glass-luxury-shell flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] backdrop-blur-3xl scrollbar-none">
               <motion.button
                 type="button"
                 onClick={exitFocusMode}
