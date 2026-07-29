@@ -86,7 +86,10 @@ export default function AuditTrailPanel() {
   }, []);
 
   useEffect(() => {
-    if (!selected) { setSelectedAudit(null); return; }
+    if (!selected) {
+      const timer = setTimeout(() => setSelectedAudit(null), 0);
+      return () => clearTimeout(timer);
+    }
     async function fetchDetail() {
       try {
         const auth = getAuth();
