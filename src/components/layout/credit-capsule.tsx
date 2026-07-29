@@ -9,7 +9,7 @@ export function CreditCapsule() {
 
   return (
     <motion.div
-      className="relative flex items-center gap-2.5 rounded-full border border-cyan-500/20 bg-[#0d1f2d]/80 px-4 py-1.5 backdrop-blur-lg"
+      className="relative flex items-center gap-2.5 rounded-full border border-cyan-500/20 bg-[#07111f]/90 px-4 py-1.5 backdrop-blur-3xl"
       variants={creditBounceVariants}
       animate={animating ? 'bounce' : 'idle'}
     >
