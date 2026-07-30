@@ -22,11 +22,9 @@ export function CommandPalette() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setQuery('');
         setIsOpen((open) => !open);
       }
       if (e.key === 'Escape' && isOpen) {
-        setQuery('');
         setIsOpen(false);
       }
     };
@@ -40,6 +38,7 @@ export function CommandPalette() {
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       document.body.style.overflow = '';
+      setQuery('');
     }
   }, [isOpen]);
 
@@ -60,7 +59,6 @@ export function CommandPalette() {
 
   const handleSelect = (cmd: CommandItem) => {
     cmd.action();
-    setQuery('');
     setIsOpen(false);
   };
 
