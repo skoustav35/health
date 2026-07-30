@@ -48,7 +48,7 @@ export default function SettingsPage() {
                 <label className="block text-xs font-semibold text-white/60 mb-1 uppercase tracking-widest">Full Name</label>
                 <input
                   type="text"
-                  defaultValue={dbUser?.name || ''}
+                  defaultValue={dbUser?.name || dbUser?.displayName || ''}
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white focus:border-cyan-500/50 focus:outline-none"
                 />
               </div>

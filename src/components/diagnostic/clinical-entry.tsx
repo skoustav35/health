@@ -12,7 +12,6 @@ import { useCreditStore } from '@/store/credit-store';
 import { useReportStore } from '@/store/report-store';
 import { NumericVitals, ImageUpload, UnifiedReportDocument } from '@/types';
 import { ImageDropzone } from './image-dropzone';
-import { TemplatePicker } from './template-picker';
 import { staggerItem, overlayVariants } from '@/lib/animations';
 import { auth } from '@/lib/firebase';
 
@@ -146,7 +145,6 @@ export function ClinicalEntry() {
     register,
     handleSubmit,
     control,
-    setValue,
     formState: { errors, isValid },
   } = useForm<VitalsFormValues>({
     resolver: zodResolver(vitalSchema),
@@ -156,13 +154,6 @@ export function ClinicalEntry() {
   const formValues = useWatch({ control });
   const hasAnyInput = Object.values(formValues).some((value) => value !== null && value !== undefined && !Number.isNaN(value)) || images.length > 0;
   const isLocked = credits < 1;
-
-  const handleApplyTemplate = (template: any) => {
-    Object.entries(template.vitals).forEach(([key, value]) => {
-      setValue(key as any, value, { shouldValidate: true });
-    });
-    // In a real app we would also append template.symptoms to a notes field
-  };
 
   const onSubmit = async (vitals: VitalsFormValues) => {
     if (!user || !hasAnyInput || isLocked) {
