@@ -21,7 +21,7 @@ export function DifferentialWorkspace() {
     id: `ai-${i}`,
     condition: d.condition,
     confidence: d.probability,
-    urgency: d.urgency || 'Medium',
+    urgency: d.urgency,
     source: 'ai'
   })) || [];
 
@@ -148,7 +148,7 @@ export function DifferentialWorkspace() {
         <div className="flex flex-col min-h-[300px] rounded-3xl border border-white/10 bg-[#13192b] overflow-hidden">
           <div className="p-4 border-b border-white/10 bg-emerald-500/5">
             <h3 className="font-bold text-emerald-400 flex items-center gap-2">
-              <span>🩺</span> Doctor&apos;s Final List
+              <span>🩺</span> Doctor's Final List
             </h3>
           </div>
           <div className="flex-1 p-4 overflow-y-auto space-y-3 relative">

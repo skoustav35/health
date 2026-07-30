@@ -1,20 +1,20 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
 import { useCreditStore } from '@/store/credit-store';
 
-const emptySubscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
 export default function DashboardCockpit() {
   const router = useRouter();
-  const { dbUser } = useAuthStore();
+  const { user, dbUser } = useAuthStore();
   const { credits } = useCreditStore();
-  const mounted = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   if (!mounted) return null;
 
@@ -23,7 +23,7 @@ export default function DashboardCockpit() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">
-            Good morning, Dr. {dbUser?.name?.split(' ')[0] || dbUser?.displayName?.split(' ')[0] || 'Clinician'}
+            Good morning, Dr. {dbUser?.name?.split(' ')[0] || 'Clinician'}
           </h1>
           <p className="text-sm text-white/60 mt-1">Here is your clinical overview for today.</p>
         </div>

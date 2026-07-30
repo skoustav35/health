@@ -4,8 +4,6 @@ export interface UserDocument {
   uid: string;
   email: string;
   displayName: string;
-  name?: string;
-  specialty?: string;
   clinicId?: string;
   role?: 'owner' | 'doctor';
   createdAt: FieldValue | Timestamp;
@@ -68,7 +66,6 @@ export interface DiagnosisEntry {
   condition: string;
   probability: number;
   confidenceScore: number;
-  urgency?: string;
   saferMedicationSuggestions: MedicationSuggestion[];
 }
 
