@@ -323,6 +323,6 @@ export type PremiumFeature =
 // UI NAVIGATION
 // ============================================
 export type TabId = 'diagnostic' | 'history' | 'billing' | 'clinic' | 'chat' | 'analytics' | 'premium';
-export type DiagnosticSubTab = 'entry' | 'results' | 'symptoms' | 'trends';
+export type DiagnosticSubTab = 'entry' | 'results' | 'symptoms' | 'trends' | 'differential';
 export type ClinicSubTab = 'dashboard' | 'intake' | 'results' | 'archive';
 export type PremiumSubTab = PremiumFeature;
