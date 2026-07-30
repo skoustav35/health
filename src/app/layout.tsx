@@ -3,6 +3,9 @@ import Script from "next/script";
 import { Geist } from "next/font/google";
 import { Analytics } from "@/components/layout/analytics";
 import { Providers } from "@/components/providers";
+import { CommandPalette } from "@/components/ui/command-palette";
+import { Toaster } from "@/components/ui/toaster";
+import { OfflineIndicator } from "@/components/layout/offline-indicator";
 import "./globals.css";
 
 const geist = Geist({
@@ -77,6 +80,9 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        <OfflineIndicator />
+        <CommandPalette />
+        <Toaster />
         <Analytics />
         <Script id="sw-register" strategy="afterInteractive">
           {`

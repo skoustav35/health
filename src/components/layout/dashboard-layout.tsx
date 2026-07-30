@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
 import { useCreditStore } from '@/store/credit-store';
 import { useChatUIStore } from '@/store/chat-ui-store';
+import { NotificationCenter } from './notification-center';
 import { CreditCapsule } from './credit-capsule';
 import { ProfileCard } from './profile-card';
 import { LowCreditAlert } from '@/components/billing/low-credit-alert';
@@ -15,12 +16,15 @@ import { useViewportHeight } from '@/hooks/use-viewport-height';
 import { TabId } from '@/types';
 import { springTransition, focusRailVariant } from '@/lib/animations';
 
-const tabs: { id: TabId; path: string; label: string; icon: string; premium?: boolean }[] = [
+const tabs: { id: TabId | 'patients' | 'follow-ups' | 'settings'; path: string; label: string; icon: string; premium?: boolean }[] = [
   { id: 'diagnostic', path: '/dashboard/diagnostic', label: 'Diagnostic Lab', icon: 'LAB' },
   { id: 'clinic', path: '/dashboard/clinic', label: 'Virtual Clinic', icon: 'CLN' },
   { id: 'chat', path: '/dashboard/chat', label: 'Clinical Chat', icon: 'AI' },
+  { id: 'patients', path: '/dashboard/patients', label: 'Patients', icon: 'PTS' },
+  { id: 'follow-ups', path: '/dashboard/follow-ups', label: 'Recall Board', icon: 'REV' },
   { id: 'history', path: '/dashboard/history', label: 'Case History', icon: 'LOG' },
   { id: 'analytics', path: '/dashboard/analytics', label: 'Analytics', icon: 'DATA' },
+  { id: 'settings', path: '/dashboard/settings', label: 'Settings', icon: 'SET' },
   { id: 'premium', path: '/dashboard/premium', label: 'AI Suite', icon: '✦', premium: true },
   { id: 'billing', path: '/dashboard/billing', label: 'Top-Up Hub', icon: 'PAY' },
 ];
@@ -160,7 +164,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <NotificationCenter />
                 <CreditCapsule />
                 <ProfileCard />
               </div>
