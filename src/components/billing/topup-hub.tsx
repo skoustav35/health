@@ -10,7 +10,6 @@ import { loadRazorpayScript } from '@/lib/load-razorpay-script';
 import { trackConversion } from '@/components/layout/analytics';
 import { formatPrice } from '@/lib/currency';
 import { safeRedirect } from '@/lib/url-validation';
-import { SachetPricing } from './SachetPricing';
 import { staggerContainer, staggerItem } from '@/lib/animations';
 
 type StatusMessage = { type: 'success' | 'cancelled'; text: string };
@@ -504,8 +503,6 @@ export function TopUpHub() {
           })}
         </motion.div>
       </div>
-
-      <SachetPricing />
 
       {/* Gateway Selector Modal */}
       <AnimatePresence>
