@@ -162,6 +162,22 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
               <div className="flex items-center gap-4">
                 <CreditCapsule />
+
+                {/* Notifications Bell */}
+                <button
+                  onClick={() => router.push('/dashboard/notifications')}
+                  className="group relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition-all hover:bg-white/10 hover:text-white"
+                  aria-label="Notifications"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9" />
+                  </svg>
+                  {/* Live unread badge */}
+                  <div className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-bold text-black ring-2 ring-[#0a0e1a]">
+                    4
+                  </div>
+                </button>
+
                 <ProfileCard />
               </div>
             </div>

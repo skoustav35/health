@@ -142,7 +142,7 @@ export function ReferralDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   const referralCode = user?.uid ? user.uid.substring(0, 8).toUpperCase() : 'DEMO-CODE';
-  const referralLink = `https://mediscan.ai/join?ref=${referralCode}`;
+  const referralLink = `${typeof window !== 'undefined' ? window.location.origin : 'https://mediscan-pink.vercel.app'}/join?ref=${referralCode}`;
 
   useEffect(() => {
     let cancelled = false;
