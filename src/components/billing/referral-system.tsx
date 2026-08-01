@@ -19,7 +19,7 @@ export const ReferralSystem = () => {
   const [clinicProfile, setClinicProfile] = useState<ClinicProfile>('multi-doctor clinic');
 
   const referralCode = user?.uid ? user.uid.substring(0, 8).toUpperCase() : 'LOGIN-REQ';
-  const referralLink = `https://mediscan.ai/join?ref=${referralCode}`;
+  const referralLink = `${typeof window !== 'undefined' ? window.location.origin : 'https://mediscan-pink.vercel.app'}/join?ref=${referralCode}`;
   const outreachPitch = useMemo(() => {
     return buildReferralPitch({
       city,

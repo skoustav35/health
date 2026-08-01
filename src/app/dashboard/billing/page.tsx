@@ -4,7 +4,6 @@ import { Suspense, lazy, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { tabContentVariants, springTransition } from '@/lib/animations';
 import { TopUpHub } from '@/components/billing/topup-hub';
-import { TeamCreditPool } from '@/components/billing/team-credit-pool';
 
 const CreditHistory = lazy(() => import('@/components/billing/credit-history').then(m => ({ default: m.CreditHistory })));
 const ReferralSystem = lazy(() => import('@/components/billing/referral-system').then(m => ({ default: m.ReferralSystem })));
@@ -56,7 +55,6 @@ export default function BillingPage() {
             <motion.div key="topup" variants={tabContentVariants} initial="initial" animate="animate" exit="exit" transition={springTransition}>
               <div className="space-y-6">
                 <TopUpHub />
-                <TeamCreditPool />
               </div>
             </motion.div>
           ) : billingSubTab === 'streaks' ? (
