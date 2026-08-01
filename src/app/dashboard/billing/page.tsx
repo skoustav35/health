@@ -7,9 +7,7 @@ import { TopUpHub } from '@/components/billing/topup-hub';
 import { TeamCreditPool } from '@/components/billing/team-credit-pool';
 
 const CreditHistory = lazy(() => import('@/components/billing/credit-history').then(m => ({ default: m.CreditHistory })));
-const SubscriptionPlans = lazy(() => import('@/components/billing/subscription-plans').then(m => ({ default: m.SubscriptionPlans })));
 const ReferralSystem = lazy(() => import('@/components/billing/referral-system').then(m => ({ default: m.ReferralSystem })));
-const SachetPricing = lazy(() => import('@/components/billing/SachetPricing').then(m => ({ default: m.SachetPricing })));
 const StreakRewardTracker = lazy(() => import('@/components/billing/streak-reward-tracker').then(m => ({ default: m.StreakRewardTracker })));
 const ReferralDashboard = lazy(() => import('@/components/billing/referral-dashboard').then(m => ({ default: m.ReferralDashboard })));
 
@@ -27,7 +25,7 @@ function TabLoadingFallback() {
 }
 
 export default function BillingPage() {
-  const [billingSubTab, setBillingSubTab] = useState<'topup' | 'plans' | 'streaks' | 'referral' | 'history'>('topup');
+  const [billingSubTab, setBillingSubTab] = useState<'topup' | 'streaks' | 'referral' | 'history'>('topup');
 
   return (
     <motion.div
@@ -40,7 +38,7 @@ export default function BillingPage() {
     >
       <Suspense fallback={<TabLoadingFallback />}>
         <div className="mb-6 flex gap-4 overflow-x-auto border-b border-white/[0.05] pb-2">
-          {(['topup', 'plans', 'streaks', 'referral', 'history'] as const).map((subTab) => (
+          {(['topup', 'streaks', 'referral', 'history'] as const).map((subTab) => (
             <button
               key={subTab}
               onClick={() => setBillingSubTab(subTab)}
@@ -49,7 +47,7 @@ export default function BillingPage() {
                 : 'border-transparent text-white/40 hover:text-white/70'
                 }`}
             >
-              {subTab === 'topup' ? 'Top-Up Credits' : subTab === 'plans' ? 'Plans & Sachets' : subTab === 'streaks' ? 'Daily Streaks' : subTab === 'referral' ? 'Refer & Earn' : 'History'}
+              {subTab === 'topup' ? 'Top-Up Credits' : subTab === 'streaks' ? 'Daily Streaks' : subTab === 'referral' ? 'Refer & Earn' : 'History'}
             </button>
           ))}
         </div>
@@ -59,13 +57,6 @@ export default function BillingPage() {
               <div className="space-y-6">
                 <TopUpHub />
                 <TeamCreditPool />
-              </div>
-            </motion.div>
-          ) : billingSubTab === 'plans' ? (
-            <motion.div key="plans" variants={tabContentVariants} initial="initial" animate="animate" exit="exit" transition={springTransition}>
-              <div className="space-y-6">
-                <SubscriptionPlans />
-                <SachetPricing />
               </div>
             </motion.div>
           ) : billingSubTab === 'streaks' ? (
