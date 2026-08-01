@@ -14,7 +14,6 @@ import { NumericVitals, ImageUpload, UnifiedReportDocument } from '@/types';
 import { ImageDropzone } from './image-dropzone';
 import { staggerItem, overlayVariants } from '@/lib/animations';
 import { auth } from '@/lib/firebase';
-import { ClinicalResearchLauncher } from '@/components/clinical-research-launcher';
 
 const optionalNumber = (min: number, max: number, name: string) =>
   z.union([
@@ -243,9 +242,6 @@ export function ClinicalEntry() {
 
   return (
     <div className="relative">
-      <div className="mb-4 flex justify-end">
-        <ClinicalResearchLauncher compact />
-      </div>
       <AnimatePresence>
         {isLocked && (
           <motion.div

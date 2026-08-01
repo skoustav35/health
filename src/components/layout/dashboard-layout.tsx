@@ -19,7 +19,6 @@ const tabs: { id: TabId; path: string; label: string; icon: string; premium?: bo
   { id: 'diagnostic', path: '/dashboard/diagnostic', label: 'Diagnostic Lab', icon: 'LAB' },
   { id: 'clinic', path: '/dashboard/clinic', label: 'Virtual Clinic', icon: 'CLN' },
   { id: 'chat', path: '/dashboard/chat', label: 'Clinical Chat', icon: 'AI' },
-  { id: 'research', path: '/dashboard/research', label: 'Research Tools', icon: 'R&D' },
   { id: 'history', path: '/dashboard/history', label: 'Case History', icon: 'LOG' },
   { id: 'analytics', path: '/dashboard/analytics', label: 'Analytics', icon: 'DATA' },
   { id: 'premium', path: '/dashboard/premium', label: 'AI Suite', icon: '✦', premium: true },
