@@ -19,6 +19,7 @@ import { jumpPillVariant, dayPillVariant } from '@/lib/animations';
 import { IconAlert, IconClose, IconArrowDown, IconImage } from './chat-icons';
 import { readAttachment, validateAttachment } from '@/lib/chat-attachment';
 import { auth } from '@/lib/firebase';
+import { ClinicalResearchLauncher } from '@/components/clinical-research-launcher';
 
 const GROUPING_WINDOW_MS = 3 * 60 * 1000;
 
@@ -368,6 +369,9 @@ export function ChatConsole() {
         immersive={focusMode}
         user={user}
       />
+      <div className="flex justify-end px-1">
+        <ClinicalResearchLauncher compact />
+      </div>
 
       {/* Transcript — the dominant surface; the composer floats inside it */}
       <div className="chat-surface relative min-h-0 flex-1 overflow-hidden rounded-[28px]">

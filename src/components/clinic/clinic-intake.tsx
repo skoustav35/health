@@ -9,6 +9,7 @@ import { useReportStore } from '@/store/report-store';
 import { NumericVitals, PrescriptionUpload, UnifiedReportDocument } from '@/types';
 import { staggerContainer, staggerItem, overlayVariants } from '@/lib/animations';
 import { auth } from '@/lib/firebase';
+import { ClinicalResearchLauncher } from '@/components/clinical-research-launcher';
 
 const MAX_CHARS = 2000;
 const MAX_FILES = 5;
@@ -354,6 +355,9 @@ export function ClinicIntake() {
 
   return (
     <div className="relative">
+      <div className="mb-4 flex justify-end">
+        <ClinicalResearchLauncher compact />
+      </div>
       <AnimatePresence>
         {isLocked && (
           <motion.div
