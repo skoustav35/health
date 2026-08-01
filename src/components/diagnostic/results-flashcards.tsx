@@ -26,7 +26,6 @@ import { QuickUpsell } from './quick-upsell';
 import { PatientShareCard } from './patient-share-card';
 import { WhatsAppViralLoop } from './whatsapp-viral-loop';
 import { GlowCard, ScoreRing, ShimmerText, FloatingOrb } from '@/components/ui/visual-enhancements';
-import { ConfidenceSafetyIntercept } from './confidence-safety-intercept';
 
 // ============================================
 // DISCLAIMER BANNER (shared between faces)
@@ -308,6 +307,8 @@ function DiagnosticCard({ data, index }: { data: FlashcardData; index: number })
               );
             })}
           </div>
+
+          <DisclaimerBanner />
         </div>
 
         {/* ====== BACK FACE: Future Prognosis & Essential Scans ====== */}
@@ -421,6 +422,8 @@ function DiagnosticCard({ data, index }: { data: FlashcardData; index: number })
               </div>
             </>
           )}
+
+          <DisclaimerBanner />
         </div>
       </motion.div>
     </motion.div>
@@ -612,8 +615,6 @@ export function ResultsFlashcards() {
 
   return (
     <div className="relative space-y-6">
-      <ConfidenceSafetyIntercept />
-      
       {/* Decorative floating orbs */}
       <FloatingOrb color="#06b6d4" size={200} className="absolute -top-20 -right-20 opacity-20" />
       <FloatingOrb color="#8b5cf6" size={150} className="absolute top-1/3 -left-16 opacity-15" />

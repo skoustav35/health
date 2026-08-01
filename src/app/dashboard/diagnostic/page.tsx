@@ -25,8 +25,6 @@ function TabLoadingFallback() {
   );
 }
 
-const DifferentialWorkspace = lazy(() => import('@/components/diagnostic/differential-workspace').then(m => ({ default: m.DifferentialWorkspace })));
-
 const tabs = [
   {
     id: 'entry' as const,
@@ -50,20 +48,6 @@ const tabs = [
         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
         <rect x="9" y="3" width="6" height="4" rx="1" />
         <path d="m9 14 2 2 4-4" />
-      </svg>
-    ),
-  },
-  {
-    id: 'differential' as const,
-    label: 'Differential',
-    gradient: 'from-indigo-500 to-purple-500',
-    glow: 'rgba(99,102,241,0.15)',
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 7h-9" />
-        <path d="M14 17H5" />
-        <circle cx="17" cy="17" r="3" />
-        <circle cx="7" cy="7" r="3" />
       </svg>
     ),
   },
@@ -114,7 +98,7 @@ export default function DiagnosticPage() {
       setProgressTab(true);
     } else {
       setProgressTab(false);
-      setDiagnosticSubTab(tab as 'entry' | 'results' | 'symptoms' | 'trends' | 'differential');
+      setDiagnosticSubTab(tab as 'entry' | 'results' | 'symptoms' | 'trends');
     }
   };
 
@@ -172,10 +156,6 @@ export default function DiagnosticPage() {
           ) : activeTab === 'results' ? (
             <motion.div key="results" variants={tabContentVariants} initial="initial" animate="animate" exit="exit" transition={springTransition}>
               <ResultsFlashcards />
-            </motion.div>
-          ) : activeTab === 'differential' ? (
-            <motion.div key="differential" variants={tabContentVariants} initial="initial" animate="animate" exit="exit" transition={springTransition}>
-              <DifferentialWorkspace />
             </motion.div>
           ) : activeTab === 'symptoms' ? (
             <motion.div key="symptoms" variants={tabContentVariants} initial="initial" animate="animate" exit="exit" transition={springTransition}>
