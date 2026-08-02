@@ -3,7 +3,10 @@ import type { NextRequest } from 'next/server';
 
 const PAGE_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
+  // @react-pdf/renderer relies on a small WebAssembly module for PDF layout.
+  // Allow only WASM compilation instead of broad 'unsafe-eval' so PDF downloads
+  // keep working under CSP without opening general string-based script execution.
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "connect-src 'self' data: blob: ws: wss: https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com",
   "img-src 'self' data: blob: https://*.googleapis.com https://www.googletagmanager.com",
