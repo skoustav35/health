@@ -200,14 +200,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           >
             <div className="glass-luxury-shell glass-chrome-sweep relative rounded-2xl px-3 sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
               <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-violet-400/35 to-transparent pointer-events-none" />
-              <div role="tablist" aria-label="Main Navigation" className="scrollbar-thin flex gap-1.5 overflow-x-auto py-2">
+              <div role="tablist" aria-label="Main Navigation" className="scrollbar-none flex items-center gap-1.5 overflow-x-auto py-1.5">
                 {tabs.map((tab) => (
                   <motion.button
                     key={tab.id}
                     role="tab"
                     aria-selected={activeTab === tab.id}
                     onClick={() => handleTabChange(tab.path)}
-                    className={`relative whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
+                    className={`relative isolate overflow-hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
                       activeTab === tab.id ? 'text-white' : 'text-white/45 hover:text-white/80'
                     }`}
                     whileHover={{ y: -1, scale: 1.02 }}
@@ -233,9 +233,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     {activeTab === tab.id && (
                       <motion.div
                         layoutId="activeTabIndicator"
-                        className="absolute inset-0 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/35 via-violet-500/35 to-cyan-500/35 shadow-[0_0_24px_rgba(34,211,238,0.25),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-3xl"
+                        className="pointer-events-none absolute inset-[2px] z-0 rounded-[0.65rem] border border-cyan-300/45 bg-gradient-to-r from-cyan-500/22 via-violet-500/24 to-cyan-500/22 shadow-[0_0_18px_rgba(34,211,238,0.18),inset_0_1px_1px_rgba(255,255,255,0.24)] backdrop-blur-md"
                         transition={springTransition}
-                        style={{ willChange: 'transform' }}
+                        style={{ willChange: 'transform', transformOrigin: 'center' }}
                       />
                     )}
                   </motion.button>
