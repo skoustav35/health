@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Geist } from "next/font/google";
+import { headers, cookies } from "next/headers";
 import { Analytics } from "@/components/layout/analytics";
 import { Providers } from "@/components/providers";
+import { DeviceProvider } from "@/hooks/use-device";
 import "./globals.css";
 
 const geist = Geist({
@@ -63,20 +65,28 @@ export const viewport: Viewport = {
   themeColor: "#0a0e1a",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const h = await headers();
+  const c = await cookies();
+  const fromHeader = h.get('x-device-type') as 'mobile' | 'desktop' | null;
+  const fromCookie = c.get('ms_device')?.value as 'mobile' | 'desktop' | undefined;
+  const initialDevice: 'mobile' | 'desktop' = fromCookie ?? fromHeader ?? 'desktop';
+
   return (
-    <html lang="en" className="dark" data-scroll-behavior="smooth">
+    <html lang="en" className="dark" data-scroll-behavior="smooth" data-device={initialDevice}>
       <body className={`${geist.className} bg-transparent text-white antialiased`}>
         <a href="#main-content" className="skip-to-content">
           Skip to main content
         </a>
-        <Providers>
-          {children}
-        </Providers>
+        <DeviceProvider initialDevice={initialDevice}>
+          <Providers>
+            {children}
+          </Providers>
+        </DeviceProvider>
         <Analytics />
         <Script id="sw-register" strategy="afterInteractive">
           {`

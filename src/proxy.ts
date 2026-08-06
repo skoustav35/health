@@ -41,6 +41,8 @@ const POISON_HEADERS = [
   'true-client-ip',
 ] as const;
 
+const MOBILE_UA_RE = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i;
+
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -50,6 +52,18 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
+
+  // ── Device detection (UA + sticky cookie) ──
+  const ua = request.headers.get('user-agent') ?? '';
+  const isMobileUA = MOBILE_UA_RE.test(ua);
+  const cookieDevice = request.cookies.get('ms_device')?.value as 'mobile' | 'desktop' | undefined;
+  const device: 'mobile' | 'desktop' = cookieDevice === 'mobile' || cookieDevice === 'desktop' ? cookieDevice : isMobileUA ? 'mobile' : 'desktop';
+  response.headers.set('x-device-type', device);
+  response.headers.append('Vary', 'User-Agent');
+  response.headers.append('Vary', 'Cookie');
+  if (!cookieDevice) {
+    response.cookies.set('ms_device', device, { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' });
+  }
 
   const isApi = pathname.startsWith('/api/');
   const isDashboard = pathname.startsWith('/dashboard');
