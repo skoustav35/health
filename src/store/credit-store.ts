@@ -25,7 +25,7 @@ declare global {
 }
 
 /**
- * Fetch credits from the API route as a fallback when RTDB has no data or errors.
+ * Fetch credits from the authenticated API route.
  * Retries token acquisition for up to 3 seconds to handle race conditions where
  * subscribe() is called before Firebase Auth has fully populated currentUser.
  */
@@ -81,17 +81,25 @@ export const useCreditStore = create<CreditState>((set, get) => ({
     }
   },
   subscribe: (uid: string) => {
+    // Prevent duplicate subscriptions for the same uid
+    if (window.__creditSubscriptions?.has(uid)) {
+      return () => {};
+    }
+    window.__creditSubscriptions = new Set([...(window.__creditSubscriptions ?? []), uid]);
+
     const creditsRef = ref(rtdb, `billing/${uid}/credits`);
 
     let animationTimer: ReturnType<typeof setTimeout> | null = null;
-    let apiFallbackDone = false;
     let loadingTimeout: ReturnType<typeof setTimeout> | null = null;
+    let settled = false;
 
-    // Prevent duplicate subscriptions for the same uid
-    if (window.__creditSubscriptions?.has(uid)) {
-      // Duplicate subscription detected
-    }
-    window.__creditSubscriptions = new Set([...(window.__creditSubscriptions ?? []), uid]);
+    const markSettled = () => {
+      if (settled) return;
+      settled = true;
+      if (get().loading) {
+        set({ loading: false });
+      }
+    };
 
     const triggerAnimation = (oldCredits: number, newCredits: number) => {
       if (animationTimer !== null) {
@@ -107,75 +115,63 @@ export const useCreditStore = create<CreditState>((set, get) => ({
       }
     };
 
-    /**
-     * Fallback: fetch credits via authenticated API route.
-     * Called when RTDB returns null or when the RTDB listener errors out.
-     */
-    const doApiFallback = () => {
-      if (apiFallbackDone) return;
-      apiFallbackDone = true;
-
-      fetchCreditsFromApi(uid).then(data => {
-        if (data?.success && typeof data.credits === 'number') {
-          const current = get().credits;
-          // Only update if RTDB hasn't already given us real credits
-          if (!get()._sourceIsRtdb) {
-            triggerAnimation(current, data.credits);
-            set({
-              previousCredits: current,
-              credits: data.credits,
-              loading: false,
-            });
-          }
-        } else {
-          // Even if the API fails, stop the loading spinner
-          set({ loading: false });
+    // ---- Eager API fetch: runs immediately in parallel with the RTDB listener
+    // so credits appear quickly even if the Realtime Database connection is slow
+    // to establish or silently fails (e.g. WebSocket-only transport blocked).
+    fetchCreditsFromApi(uid).then(data => {
+      if (data?.success && typeof data.credits === 'number') {
+        const current = get().credits;
+        // Only adopt API credits when RTDB hasn't already delivered real data
+        if (!get()._sourceIsRtdb) {
+          triggerAnimation(current, data.credits);
+          set({
+            previousCredits: current,
+            credits: data.credits,
+          });
         }
-      }).catch(() => {
-        set({ loading: false });
-      });
-    };
+      }
+      markSettled();
+    }).catch(() => {
+      markSettled();
+    });
 
-    // Safety net: if neither RTDB nor API resolves within 8s, stop loading
+    // ---- Safety net: if neither source resolves within 5 seconds, force
+    // loading off. The eager API fetch should normally settle within 1-3 s;
+    // this timer only fires when the network is completely unresponsive.
     loadingTimeout = setTimeout(() => {
       if (get().loading) {
         console.warn('[CreditStore] Loading timeout — forcing loading: false');
-        doApiFallback();
+        markSettled();
       }
-    }, 8000);
+    }, 5000);
 
-    // Store the original callbacks so we can cleanly unsubscribe
-    const valueCallback = (snapshot: ReturnType<typeof import('firebase/database').ref> extends never ? never : Awaited<ReturnType<typeof import('firebase/database').ref>> extends never ? never : { val: () => unknown }) => {
-      const newCredits = (snapshot as { val: () => number | null }).val() as number | null;
+    // ---- Real-time Database listener: updates credits instantly when another
+    // tab / server process changes the balance. Takes precedence over the API
+    // snapshot once it arrives.
+    const valueCallback = (snapshot: { val: () => unknown }) => {
+      const newCredits = snapshot.val() as number | null;
 
       if (newCredits !== null && typeof newCredits === 'number') {
-        // RTDB has real data — use it as the source of truth
         const current = get().credits;
         triggerAnimation(current, newCredits);
         set({
           previousCredits: current,
           credits: newCredits,
-          loading: false,
           _sourceIsRtdb: true,
         });
-      } else {
-        // RTDB node is null/empty — credits haven't been initialized yet,
-        // or RTDB returned an empty snapshot. Fall back to the API.
-        doApiFallback();
       }
+      markSettled();
     };
 
     const errorCallback = (error: { message: string }) => {
-      // RTDB listener failed (permission denied, network issue, etc.)
-      console.debug('Credit RTDB listener error, falling back to API:', error.message);
-      doApiFallback();
+      console.debug('Credit RTDB listener error, API fetch already in progress:', error.message);
+      markSettled();
     };
 
     // Subscribe to RTDB — onValue returns an unsubscribe function
     const unsubscribe = onValue(creditsRef, valueCallback, errorCallback);
 
     return () => {
-      // Clean up timer on unsubscribe
       if (animationTimer !== null) {
         clearTimeout(animationTimer);
         animationTimer = null;
@@ -184,9 +180,7 @@ export const useCreditStore = create<CreditState>((set, get) => ({
         clearTimeout(loadingTimeout);
         loadingTimeout = null;
       }
-      // Use the returned unsubscribe function (not off())
       unsubscribe();
-      // Remove from tracking set
       window.__creditSubscriptions?.delete(uid);
     };
   },

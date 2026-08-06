@@ -128,28 +128,28 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {!immersive && (
           <motion.header
             key="dash-header"
-            className={`z-50 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
-              isChat ? 'mt-4 mb-3 shrink-0' : 'sticky top-4 mb-6'
+            className={`z-50 mx-auto w-full max-w-7xl px-2 sm:px-6 ${
+              isChat ? 'mt-2 mb-2 shrink-0 sm:mt-4 sm:mb-3' : 'sticky top-4 mb-6'
             } ${chromeClip}`}
             initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.22 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="glass-luxury-shell glass-chrome-sweep relative flex h-16 items-center justify-between rounded-2xl px-5 sm:px-6 shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_20px_56px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_-1px_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.12)]">
+            <div className="glass-luxury-shell glass-chrome-sweep relative flex h-14 items-center justify-between rounded-xl px-3 sm:h-16 sm:rounded-2xl sm:px-6 shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_20px_56px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_-1px_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,211,238,0.12)]">
               <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent pointer-events-none" />
               <div className="flex items-center gap-3">
                 <motion.div
-                  className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-violet-600 to-indigo-600 shadow-[0_0_24px_rgba(34,211,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.4)] border border-white/20"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 via-violet-600 to-indigo-600 shadow-[0_0_24px_rgba(34,211,238,0.3),inset_0_1px_1px_rgba(255,255,255,0.4)] border border-white/20 sm:h-11 sm:w-11 sm:rounded-2xl"
                   whileHover={{ scale: 1.06, rotate: 6 }}
                   whileTap={{ scale: 0.94 }}
                 >
-                  <span className="text-xl font-black tracking-tight text-white drop-shadow-md">M</span>
-                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse" />
+                  <span className="text-lg font-black tracking-tight text-white drop-shadow-md sm:text-xl">M</span>
+                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse sm:h-2.5 sm:w-2.5" />
                 </motion.div>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <h1 className="bg-gradient-to-r from-cyan-300 via-cyan-400 to-violet-300 bg-clip-text text-lg font-extrabold text-transparent tracking-tight">
+                    <h1 className="bg-gradient-to-r from-cyan-300 via-cyan-400 to-violet-300 bg-clip-text text-base font-extrabold text-transparent tracking-tight sm:text-lg">
                       MediScan AI
                     </h1>
                     <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]">
@@ -157,7 +157,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                       AI Online
                     </span>
                   </div>
-                  <p className="text-[10px] uppercase tracking-widest text-white/50 font-medium">by Koustav Sarkar</p>
+                  <p className="hidden sm:block text-[10px] uppercase tracking-widest text-white/50 font-medium">by Koustav Sarkar</p>
                 </div>
               </div>
 
@@ -190,15 +190,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {!immersive && (
           <motion.nav
             key="dash-nav"
-            className={`z-40 mx-auto w-full max-w-7xl px-4 sm:px-6 ${
-              isChat ? 'mb-3 shrink-0' : 'sticky top-[88px] mb-8'
+            className={`z-40 mx-auto w-full max-w-7xl px-2 sm:px-6 ${
+              isChat ? 'mb-2 shrink-0 sm:mb-3' : 'sticky top-[88px] mb-8'
             } ${chromeClip}`}
             initial={isChat ? { opacity: 0, height: 0, filter: 'blur(8px)' } : false}
             animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
             exit={{ opacity: 0, height: 0, filter: 'blur(8px)', transition: { duration: 0.2 } }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="glass-luxury-shell glass-chrome-sweep relative rounded-2xl px-3 sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
+            <div className="glass-luxury-shell glass-chrome-sweep relative rounded-xl px-2 sm:rounded-2xl sm:px-4 shadow-[0_12px_36px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.05),0_0_0_1px_rgba(255,255,255,0.08)] transition-all duration-500 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(255,255,255,0.07),0_0_24px_rgba(139,92,246,0.1)]">
               <div className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-r from-transparent via-violet-400/35 to-transparent pointer-events-none" />
               <div role="tablist" aria-label="Main Navigation" className="scrollbar-none flex items-center gap-1.5 overflow-x-auto py-1.5">
                 {tabs.map((tab) => (
@@ -207,7 +207,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     role="tab"
                     aria-selected={activeTab === tab.id}
                     onClick={() => handleTabChange(tab.path)}
-                    className={`relative isolate overflow-hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors sm:px-6 ${
+                    className={`relative isolate overflow-hidden whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:rounded-xl sm:px-6 sm:py-2.5 sm:text-sm ${
                       activeTab === tab.id ? 'text-white' : 'text-white/45 hover:text-white/80'
                     }`}
                     whileHover={{ y: -1, scale: 1.02 }}
@@ -300,9 +300,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
       <main
         id="main-content"
-        className={`mx-auto w-full max-w-7xl px-4 sm:px-6 ${
+        className={`mx-auto w-full max-w-7xl px-2 sm:px-6 ${
           isChat
-            ? `flex min-h-0 flex-1 flex-col ${immersive ? 'pb-2 pt-1.5' : 'pb-3 pt-0'}`
+            ? `flex min-h-0 flex-1 flex-col ${immersive ? 'pb-2 pt-1.5' : 'pb-2 pt-0 sm:pb-3'}`
             : 'py-8'
         }`}
       >

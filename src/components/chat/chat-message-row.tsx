@@ -211,7 +211,7 @@ export const ChatMessageRow = memo(function ChatMessageRow({
               </div>
             )}
             {hasBody && (
-              <p className="whitespace-pre-wrap text-[14.5px] leading-[1.65] text-white/90">
+              <p className="whitespace-pre-wrap text-[14px] leading-[1.65] text-white/90 sm:text-[14.5px]">
                 {message.content}
               </p>
             )}

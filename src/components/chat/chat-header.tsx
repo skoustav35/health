@@ -142,7 +142,7 @@ export function ChatHeader({
         />
       )}
 
-      <div className="flex min-h-[44px] items-center gap-2 px-2.5 py-1.5 sm:gap-3 sm:px-3.5">
+      <div className="flex min-h-[40px] items-center gap-1.5 px-2 py-1 sm:min-h-[44px] sm:gap-3 sm:px-3.5 sm:py-1.5">
         {/* Identity + live status — hidden in immersive to reclaim space */}
         {!immersive && (
           <div className="flex min-w-0 items-center gap-2.5">

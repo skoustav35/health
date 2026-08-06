@@ -58,17 +58,17 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => (
-            <h1 className="mt-6 mb-3 border-b border-white/10 pb-2 text-[20px] font-bold leading-snug tracking-tight text-white first:mt-0">
+            <h1 className="mt-5 mb-3 border-b border-white/10 pb-2 text-[18px] font-bold leading-snug tracking-tight text-white first:mt-0 sm:mt-6 sm:text-[20px]">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-6 mb-2.5 border-b border-white/[0.07] pb-1.5 text-[17px] font-bold leading-snug tracking-tight text-white first:mt-0">
+            <h2 className="mt-5 mb-2.5 border-b border-white/[0.07] pb-1.5 text-[16px] font-bold leading-snug tracking-tight text-white first:mt-0 sm:mt-6 sm:text-[17px]">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-5 mb-2 text-[15.5px] font-bold leading-snug text-white/92 first:mt-0">
+            <h3 className="mt-4 mb-2 text-[14.5px] font-bold leading-snug text-white/92 first:mt-0 sm:mt-5 sm:text-[15.5px]">
               {children}
             </h3>
           ),
@@ -78,7 +78,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
             </h4>
           ),
           p: ({ children }) => (
-            <p className="mb-3.5 text-[15px] leading-[1.75] text-white/80 last:mb-0">
+            <p className="mb-3 text-[14px] leading-[1.75] text-white/80 last:mb-0 sm:mb-3.5 sm:text-[15px]">
               {children}
             </p>
           ),
@@ -116,8 +116,8 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
             );
           },
           blockquote: ({ children }) => (
-            <blockquote className="my-4 rounded-r-xl border-l-[3px] border-violet-400/45 bg-violet-500/[0.07] px-4 py-2.5">
-              <div className="text-[14.5px] italic leading-[1.7] text-white/72">
+            <blockquote className="my-3 rounded-r-xl border-l-[3px] border-violet-400/45 bg-violet-500/[0.07] px-3 py-2 sm:my-4 sm:px-4 sm:py-2.5">
+              <div className="text-[13.5px] italic leading-[1.7] text-white/72 sm:text-[14.5px]">
                 {children}
               </div>
             </blockquote>
@@ -137,15 +137,15 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
             const raw = nodeText(children);
 
             return (
-              <div className="md-code group/code my-4 overflow-hidden rounded-xl border border-white/[0.08] bg-slate-900/80">
-                <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.04] px-4 py-1.5">
+              <div className="md-code group/code my-3 overflow-hidden rounded-xl border border-white/[0.08] bg-slate-900/80 sm:my-4">
+                <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.04] px-3 py-1.5 sm:px-4">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-white/40">
                     {match ? match[1] : 'code'}
                   </span>
                   <CodeCopyButton value={raw} />
                 </div>
-                <pre className="overflow-x-auto p-4">
-                  <code className="font-mono text-[12.5px] leading-relaxed text-emerald-300/85" {...props}>
+                <pre className="overflow-x-auto p-3 sm:p-4">
+                  <code className="font-mono text-[11.5px] leading-relaxed text-emerald-300/85 sm:text-[12.5px]" {...props}>
                     {children}
                   </code>
                 </pre>
@@ -169,8 +169,8 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
             <hr className="my-6 h-px border-0 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           ),
           table: ({ children }) => (
-            <div className="md-table-wrap my-4 max-h-[440px] overflow-auto rounded-xl border border-white/[0.08]">
-              <table className="w-full border-collapse text-[13px]">{children}</table>
+            <div className="md-table-wrap my-3 max-h-[380px] overflow-auto rounded-xl border border-white/[0.08] sm:my-4 sm:max-h-[440px]">
+              <table className="w-full border-collapse text-[12px] sm:text-[13px]">{children}</table>
             </div>
           ),
           thead: ({ children }) => (

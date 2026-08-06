@@ -57,20 +57,20 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
 
   return (
     <motion.div
-      className="flex flex-1 flex-col items-center justify-center px-2 py-6"
+      className="flex flex-1 flex-col items-center justify-center px-3 py-4 sm:px-2 sm:py-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35 }}
     >
       {/* Aurora mark */}
       <motion.div
-        className="relative mb-6 flex h-20 w-20 items-center justify-center"
+        className="relative mb-4 flex h-16 w-16 items-center justify-center sm:mb-6 sm:h-20 sm:w-20"
         initial={{ scale: 0.82, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 240, damping: 20 }}
       >
         <motion.span
-          className="chat-aurora absolute -inset-10 rounded-full blur-3xl"
+          className="chat-aurora absolute -inset-8 rounded-full blur-3xl sm:-inset-10"
           animate={{ scale: [1, 1.14, 1], opacity: [0.45, 0.8, 0.45] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
           aria-hidden
@@ -87,13 +87,14 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
           transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }}
           aria-hidden
         />
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-white/[0.09] bg-gradient-to-br from-slate-900/90 to-slate-950/90 shadow-[0_10px_40px_rgba(0,0,0,0.4)]">
-          <IconPulse size={34} className="text-cyan-300" strokeWidth={1.9} />
+        <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl border border-white/[0.09] bg-gradient-to-br from-slate-900/90 to-slate-950/90 shadow-[0_10px_40px_rgba(0,0,0,0.4)] sm:h-20 sm:w-20">
+          <IconPulse size={28} className="text-cyan-300 sm:hidden" strokeWidth={1.9} />
+          <IconPulse size={34} className="hidden text-cyan-300 sm:block" strokeWidth={1.9} />
         </div>
       </motion.div>
 
       <motion.h3
-        className="text-center text-[26px] font-semibold leading-tight tracking-tight text-white/92 sm:text-[30px]"
+        className="text-center text-[22px] font-semibold leading-tight tracking-tight text-white/92 sm:text-[30px]"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.07, type: 'spring', stiffness: 300, damping: 26 }}
@@ -101,7 +102,7 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
         How can I help with this case?
       </motion.h3>
       <motion.p
-        className="mt-2.5 max-w-md text-center text-[14px] leading-relaxed text-white/40"
+        className="mt-2 max-w-md text-center text-[13px] leading-relaxed text-white/40 sm:mt-2.5 sm:text-[14px]"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, type: 'spring', stiffness: 300, damping: 26 }}
@@ -110,7 +111,7 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
       </motion.p>
 
       <motion.div
-        className="mt-8 grid w-full max-w-2xl gap-3 sm:grid-cols-2"
+        className="mt-8 grid w-full max-w-2xl gap-3 grid-cols-1 sm:grid-cols-2"
         variants={starterGridVariant}
         initial="initial"
         animate="animate"
@@ -151,7 +152,7 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
         <motion.button
           type="button"
           onClick={onAttach}
-          className="group mt-3 flex min-h-0 w-full max-w-2xl items-center justify-center gap-2.5 rounded-2xl border border-dashed border-white/[0.10] bg-white/[0.015] px-4 py-3 text-[12.5px] font-medium text-white/40 outline-none transition-colors hover:border-cyan-400/35 hover:bg-cyan-500/[0.05] hover:text-cyan-200/85 focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+          className="group mt-2 flex min-h-0 w-full max-w-2xl items-center justify-center gap-2.5 rounded-2xl border border-dashed border-white/[0.10] bg-white/[0.015] px-3 py-2.5 text-[12px] font-medium text-white/40 outline-none transition-colors hover:border-cyan-400/35 hover:bg-cyan-500/[0.05] hover:text-cyan-200/85 focus-visible:ring-2 focus-visible:ring-cyan-400/60 sm:mt-3 sm:px-4 sm:py-3 sm:text-[12.5px]"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.42, type: 'spring', stiffness: 300, damping: 26 }}
@@ -164,18 +165,24 @@ export function ChatEmptyState({ onAttach }: { onAttach?: () => void }) {
           >
             <IconImage size={14} />
           </motion.span>
-          Attach imaging — drop a file anywhere, paste, or browse
+          <span className="hidden sm:inline">Attach imaging — drop a file anywhere, paste, or browse</span>
+          <span className="sm:hidden">Attach imaging or drop a file</span>
         </motion.button>
       )}
 
       <motion.p
-        className="mt-6 text-[10.5px] text-white/20"
+        className="mt-4 text-[10px] text-white/20 sm:mt-6 sm:text-[10.5px]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
       >
-        <kbd className="kbd-hint">Enter</kbd> to send · <kbd className="kbd-hint">Shift</kbd>
-        <kbd className="kbd-hint">Enter</kbd> for a new line · <kbd className="kbd-hint">/</kbd> for clinical presets
+        <span className="hidden sm:inline">
+          <kbd className="kbd-hint">Enter</kbd> to send · <kbd className="kbd-hint">Shift</kbd>
+          <kbd className="kbd-hint">Enter</kbd> for a new line · <kbd className="kbd-hint">/</kbd> for clinical presets
+        </span>
+        <span className="sm:hidden">
+          <kbd className="kbd-hint">/</kbd> for clinical presets
+        </span>
       </motion.p>
     </motion.div>
   );
