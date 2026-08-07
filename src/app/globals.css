@@ -1745,26 +1745,100 @@ textarea:focus {
 }
 
 /* ============================================
-   CHAT — Mobile ergonomics
+   CHAT — Mobile ergonomics (ChatGPT/Gemini feel)
    ============================================ */
 @media (max-width: 640px) {
-  .chat-composer-dock { border-radius: 22px; }
+  /* Transcript surface: edge-to-edge for maximum reading area, like ChatGPT */
+  .chat-surface {
+    border-radius: 18px;
+    border-left-width: 0;
+    border-right-width: 0;
+  }
+
+  /* Composer: wider, more generous, ChatGPT-style bottom bar */
+  .chat-composer-dock {
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+
+  .chat-composer-shell {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
 
   /* Larger tap targets on the composer controls */
-  .chat-dock-btn,
-  .chat-send-fab {
+  .chat-dock-btn {
     height: 42px;
     width: 42px;
+    border-radius: 14px;
+  }
+
+  .chat-send-fab {
+    height: 44px;
+    width: 44px;
   }
 
   .chat-meta-btn {
-    height: 30px;
-    width: 30px;
+    height: 34px;
+    width: 34px;
+    border-radius: 9px;
   }
 
+  /* Assistant turns: less left padding to save horizontal space */
   .chat-turn-ai { padding-left: 10px; }
 
-  .chat-bubble-user { max-width: 88%; }
+  /* User bubbles: wider on mobile */
+  .chat-bubble-user {
+    max-width: 90%;
+    padding: 10px 14px;
+    border-radius: 18px 18px 6px 18px;
+  }
+
+  /* Starter cards: full-width stacked layout for easy thumb reach */
+  .starter-card {
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+
+  /* Chat header: tighter on mobile */
+  .chat-header {
+    border-radius: 16px;
+  }
+
+  /* Footer hints: show simplified version on mobile */
+  .chat-composer-dock .footer-hints-desktop {
+    display: none;
+  }
+
+  /* Day divider: tighter spacing */
+  .chat-day-pill {
+    font-size: 9.5px;
+    padding: 3px 10px;
+  }
+
+  /* Markdown typography: slightly smaller on mobile for density */
+  .markdown-body .md-li {
+    font-size: 14px;
+    line-height: 1.7;
+    gap: 8px;
+  }
+
+  .markdown-body .md-li .md-marker {
+    width: 5px;
+    height: 5px;
+  }
+
+  .markdown-body .md-ol > .md-li > .md-marker {
+    width: 17px;
+    height: 17px;
+    border-radius: 6px;
+  }
+
+  /* Feedback buttons: larger touch targets */
+  .chat-meta-btn.is-active.is-up,
+  .chat-meta-btn.is-active.is-down {
+    min-height: 34px;
+    min-width: 34px;
+  }
 }
 
 /* ============================================

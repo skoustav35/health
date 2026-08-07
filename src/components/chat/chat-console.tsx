@@ -369,7 +369,7 @@ export function ChatConsole() {
         immersive={focusMode}
         user={user}
       />
-      <div className="flex justify-end px-1">
+      <div className="hidden sm:flex justify-end px-1">
         <ClinicalResearchLauncher compact />
       </div>
 
@@ -388,7 +388,7 @@ export function ChatConsole() {
             {/* Centered reading column — comfortable line length over a
                 full-width scroll surface. */}
             <div
-              className="mx-auto flex w-full max-w-[46rem] flex-1 flex-col px-4 pt-6 sm:px-6"
+              className="mx-auto flex w-full max-w-[46rem] flex-1 flex-col px-3 pt-4 sm:px-6 sm:pt-6"
               style={{ paddingBottom: 'calc(var(--composer-h) + 28px)' }}
             >
               {messages.length === 0 ? (
@@ -552,7 +552,7 @@ export function ChatConsole() {
 
         {/* Floating composer — sits over the transcript inside the same
             rounded container, which is what buys the extra chat height. */}
-        <div ref={composerWrapRef} className="absolute inset-x-0 bottom-0 z-30 px-3 pb-3 sm:px-5 sm:pb-4">
+        <div ref={composerWrapRef} className="absolute inset-x-0 bottom-0 z-30 px-2 pb-2 sm:px-5 sm:pb-4">
           <ChatInputDock setError={setError} />
         </div>
       </div>

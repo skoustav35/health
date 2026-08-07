@@ -8,7 +8,7 @@ const PHASES = [
   'Reviewing presentation',
   'Weighing differentials',
   'Checking interactions',
-  'Composing the response',
+  'Composing response',
 ];
 
 const SKELETON_WIDTHS = ['92%', '78%', '61%'];

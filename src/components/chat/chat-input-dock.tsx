@@ -748,14 +748,14 @@ export function ChatInputDock({ setError }: { setError: (err: string | null) => 
               <kbd className="kbd-hint">/</kbd> commands
             </span>
           </span>
-          <span className="sm:hidden">
-            <kbd className="kbd-hint">/</kbd> for clinical presets
+          <span className="sm:hidden text-[11px] text-white/30">
+            <kbd className="kbd-hint text-[10px]">/</kbd> clinical presets
           </span>
           <motion.span
             className="ml-auto shrink-0 tabular-nums"
             animate={credits < cost ? { color: 'rgb(248,113,113)' } : { color: 'rgba(255,255,255,0.25)' }}
           >
-            {credits < cost ? 'Not enough credits' : `${cost} credit${cost === 1 ? '' : 's'} per message`}
+            {credits < cost ? 'Not enough credits' : `${cost} credit${cost === 1 ? '' : 's'}`}
           </motion.span>
         </div>
       </motion.div>
