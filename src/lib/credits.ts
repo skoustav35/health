@@ -27,7 +27,16 @@ function toBillingNode(value: unknown): BillingNode {
 }
 
 function toCreditNumber(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+
+  // Accept legacy/imported RTDB values stored as numeric strings. New writes
+  // still normalize the field back to a number.
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
 }
 
 function normalizeCredits(value: number): number {

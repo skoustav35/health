@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { ref, onValue } from 'firebase/database';
+import { onValue, ref } from 'firebase/database';
 import { rtdb, auth } from '@/lib/firebase';
 
 interface CreditState {
@@ -18,38 +18,74 @@ interface CreditState {
   withCreditLock: <T>(operation: () => Promise<T>) => Promise<T>;
 }
 
-declare global {
-  interface Window {
-    __creditSubscriptions?: Set<string>;
+interface CreditsApiResponse {
+  success: boolean;
+  credits: number;
+}
+
+const AUTH_WAIT_INTERVAL_MS = 250;
+const AUTH_WAIT_ATTEMPTS = 12;
+
+function isCreditsApiResponse(value: unknown): value is CreditsApiResponse {
+  if (typeof value !== 'object' || value === null) return false;
+
+  const response = value as { success?: unknown; credits?: unknown };
+  return response.success === true && typeof response.credits === 'number' && Number.isFinite(response.credits);
+}
+
+function normalizeCredits(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+
+  // RTDB normally returns numbers as numbers. Accept numeric strings as well so
+  // older records created by import scripts do not make the capsule look empty.
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
   }
+
+  return null;
+}
+
+async function getAuthenticatedUser(uid: string) {
+  for (let attempt = 0; attempt < AUTH_WAIT_ATTEMPTS; attempt += 1) {
+    const user = auth.currentUser;
+    if (user?.uid === uid) return user;
+
+    // Never send a token for a different account while auth is changing.
+    if (user && user.uid !== uid) return null;
+
+    await new Promise((resolve) => setTimeout(resolve, AUTH_WAIT_INTERVAL_MS));
+  }
+
+  return auth.currentUser?.uid === uid ? auth.currentUser : null;
 }
 
 /**
- * Fetch credits from the authenticated API route.
- * Retries token acquisition for up to 3 seconds to handle race conditions where
- * subscribe() is called before Firebase Auth has fully populated currentUser.
+ * Fetch the balance through the authenticated server route. This is a fallback
+ * for deployments where the browser cannot open an RTDB WebSocket, and it also
+ * initializes the starter balance for accounts that have no billing node yet.
  */
-async function fetchCreditsFromApi(uid: string): Promise<{ success: boolean; credits: number } | null> {
-  // Wait for auth.currentUser to become available (race condition with onAuthStateChanged)
-  let user = auth.currentUser;
-  if (!user) {
-    // Poll briefly — auth state may still be propagating
-    for (let i = 0; i < 6; i++) {
-      await new Promise(r => setTimeout(r, 500));
-      user = auth.currentUser;
-      if (user) break;
-    }
-  }
+async function fetchCreditsFromApi(uid: string): Promise<CreditsApiResponse | null> {
+  const user = await getAuthenticatedUser(uid);
   if (!user) return null;
 
   try {
     const idToken = await user.getIdToken();
-    const res = await fetch(`/api/billing/credits?uid=${uid}`, {
+    const response = await fetch(`/api/billing/credits?uid=${encodeURIComponent(uid)}`, {
+      cache: 'no-store',
+      credentials: 'same-origin',
       headers: { Authorization: `Bearer ${idToken}` },
     });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
+
+    if (!response.ok) {
+      console.warn(`[CreditStore] Credit API returned ${response.status}. Using RTDB when available.`);
+      return null;
+    }
+
+    const payload: unknown = await response.json();
+    return isCreditsApiResponse(payload) ? payload : null;
+  } catch (error) {
+    console.warn('[CreditStore] Credit API request failed. Using RTDB when available.', error);
     return null;
   }
 }
@@ -61,14 +97,26 @@ export const useCreditStore = create<CreditState>((set, get) => ({
   previousCredits: 0,
   animating: false,
   _sourceIsRtdb: false,
+
   setCredits: (credits: number) => set({ credits, loading: false }),
+
   refresh: async (uid: string) => {
+    if (!uid) return;
+
     const data = await fetchCreditsFromApi(uid);
-    if (data?.success && typeof data.credits === 'number') {
-      set({ credits: data.credits, loading: false });
-    }
+    if (!data || auth.currentUser?.uid !== uid) return;
+
+    const current = get().credits;
+    set({
+      previousCredits: current,
+      credits: data.credits,
+      loading: false,
+      _sourceIsRtdb: false,
+    });
   },
+
   setAnimating: (animating) => set({ animating }),
+
   withCreditLock: async <T>(operation: () => Promise<T>): Promise<T> => {
     if (get().isProcessing) {
       throw new Error('A credit operation is already in progress');
@@ -80,108 +128,115 @@ export const useCreditStore = create<CreditState>((set, get) => ({
       set({ isProcessing: false });
     }
   },
+
   subscribe: (uid: string) => {
-    // Prevent duplicate subscriptions for the same uid
-    if (window.__creditSubscriptions?.has(uid)) {
+    if (typeof window === 'undefined' || !uid) {
       return () => {};
     }
-    window.__creditSubscriptions = new Set([...(window.__creditSubscriptions ?? []), uid]);
 
-    const creditsRef = ref(rtdb, `billing/${uid}/credits`);
-
-    let animationTimer: ReturnType<typeof setTimeout> | null = null;
-    let loadingTimeout: ReturnType<typeof setTimeout> | null = null;
-    let settled = false;
-
-    const markSettled = () => {
-      if (settled) return;
-      settled = true;
-      if (get().loading) {
-        set({ loading: false });
-      }
-    };
-
-    const triggerAnimation = (oldCredits: number, newCredits: number) => {
-      if (animationTimer !== null) {
-        clearTimeout(animationTimer);
-        animationTimer = null;
-      }
-      if (oldCredits !== newCredits) {
-        set({ animating: true });
-        animationTimer = setTimeout(() => {
-          animationTimer = null;
-          set({ animating: false });
-        }, 1500);
-      }
-    };
-
-    // ---- Eager API fetch: runs immediately in parallel with the RTDB listener
-    // so credits appear quickly even if the Realtime Database connection is slow
-    // to establish or silently fails (e.g. WebSocket-only transport blocked).
-    fetchCreditsFromApi(uid).then(data => {
-      if (data?.success && typeof data.credits === 'number') {
-        const current = get().credits;
-        // Only adopt API credits when RTDB hasn't already delivered real data
-        if (!get()._sourceIsRtdb) {
-          triggerAnimation(current, data.credits);
-          set({
-            previousCredits: current,
-            credits: data.credits,
-          });
-        }
-      }
-      markSettled();
-    }).catch(() => {
-      markSettled();
+    // A new account must never inherit the previous account's balance or the
+    // previous RTDB/API winner. This also makes sign-out/sign-in reliable.
+    set({
+      credits: 0,
+      loading: true,
+      previousCredits: 0,
+      animating: false,
+      _sourceIsRtdb: false,
     });
 
-    // ---- Safety net: if neither source resolves within 5 seconds, force
-    // loading off. The eager API fetch should normally settle within 1-3 s;
-    // this timer only fires when the network is completely unresponsive.
-    loadingTimeout = setTimeout(() => {
-      if (get().loading) {
-        console.warn('[CreditStore] Loading timeout — forcing loading: false');
-        markSettled();
-      }
-    }, 5000);
+    let active = true;
+    let settled = false;
+    let animationTimer: ReturnType<typeof setTimeout> | null = null;
+    let loadingTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    // ---- Real-time Database listener: updates credits instantly when another
-    // tab / server process changes the balance. Takes precedence over the API
-    // snapshot once it arrives.
-    const valueCallback = (snapshot: { val: () => unknown }) => {
-      const newCredits = snapshot.val() as number | null;
-
-      if (newCredits !== null && typeof newCredits === 'number') {
-        const current = get().credits;
-        triggerAnimation(current, newCredits);
-        set({
-          previousCredits: current,
-          credits: newCredits,
-          _sourceIsRtdb: true,
-        });
-      }
-      markSettled();
-    };
-
-    const errorCallback = (error: { message: string }) => {
-      console.debug('Credit RTDB listener error, API fetch already in progress:', error.message);
-      markSettled();
-    };
-
-    // Subscribe to RTDB — onValue returns an unsubscribe function
-    const unsubscribe = onValue(creditsRef, valueCallback, errorCallback);
-
-    return () => {
-      if (animationTimer !== null) {
-        clearTimeout(animationTimer);
-        animationTimer = null;
-      }
+    const markSettled = () => {
+      if (!active || settled) return;
+      settled = true;
       if (loadingTimeout !== null) {
         clearTimeout(loadingTimeout);
         loadingTimeout = null;
       }
+      set({ loading: false });
+    };
+
+    const triggerAnimation = (oldCredits: number, newCredits: number) => {
+      if (!active) return;
+      if (animationTimer !== null) clearTimeout(animationTimer);
+
+      if (oldCredits !== newCredits) {
+        set({ animating: true });
+        animationTimer = setTimeout(() => {
+          animationTimer = null;
+          if (active) set({ animating: false });
+        }, 1500);
+      } else {
+        animationTimer = null;
+      }
+    };
+
+    // Start the API fallback immediately. It runs in parallel with RTDB so a
+    // slow or blocked browser transport does not leave the balance at zero.
+    void fetchCreditsFromApi(uid).then((data) => {
+      if (!active) return;
+
+      if (data && auth.currentUser?.uid === uid && !get()._sourceIsRtdb) {
+        const current = get().credits;
+        triggerAnimation(current, data.credits);
+        set({
+          previousCredits: current,
+          credits: data.credits,
+        });
+      }
+      markSettled();
+    });
+
+    loadingTimeout = setTimeout(() => {
+      if (get().loading) {
+        console.warn('[CreditStore] Credit loading timed out; showing the current balance.');
+        markSettled();
+      }
+    }, 5000);
+
+    let unsubscribe: () => void = () => {};
+
+    try {
+      const creditsRef = ref(rtdb, `billing/${uid}/credits`);
+      unsubscribe = onValue(
+        creditsRef,
+        (snapshot: { val: () => unknown }) => {
+          if (!active) return;
+
+          const newCredits = normalizeCredits(snapshot.val());
+          if (newCredits !== null) {
+            const current = get().credits;
+            triggerAnimation(current, newCredits);
+            set({
+              previousCredits: current,
+              credits: newCredits,
+              _sourceIsRtdb: true,
+            });
+          }
+          markSettled();
+        },
+        (error: { message?: string }) => {
+          if (active) {
+            console.warn('[CreditStore] RTDB subscription failed; keeping the API fallback active.', error.message ?? error);
+            markSettled();
+          }
+        },
+      );
+    } catch (error) {
+      // A missing/invalid databaseURL should not crash the dashboard. The API
+      // request above can still load the balance from the server.
+      console.warn('[CreditStore] Could not create RTDB subscription; using the API fallback.', error);
+      markSettled();
+    }
+
+    return () => {
+      active = false;
+      if (animationTimer !== null) clearTimeout(animationTimer);
+      if (loadingTimeout !== null) clearTimeout(loadingTimeout);
       unsubscribe();
-      window.__creditSubscriptions?.delete(uid);
     };
   },
 }));

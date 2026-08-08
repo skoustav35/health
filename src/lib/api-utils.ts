@@ -76,11 +76,34 @@ function toOrigin(value: string | null | undefined): string | null {
 function allowedOriginsForRequest(request: NextRequest): Set<string> {
   const origins = new Set<string>();
 
-  const configuredOrigin = toOrigin(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000');
-  const requestOrigin = toOrigin(request.nextUrl.origin);
+  const configuredOrigins = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    // Netlify exposes these at runtime. They make origin checks work even when
+    // NEXT_PUBLIC_APP_URL was not present during the production build.
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL,
+  ];
 
-  if (configuredOrigin) origins.add(configuredOrigin);
+  for (const value of configuredOrigins) {
+    const origin = toOrigin(value);
+    if (origin) origins.add(origin);
+  }
+
+  // NextRequest normally contains the public origin, but some serverless
+  // adapters reconstruct it from an internal URL. Add the forwarded/host
+  // variants as destinations, never the caller's Origin header.
+  const requestOrigin = toOrigin(request.nextUrl.origin);
   if (requestOrigin) origins.add(requestOrigin);
+
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = forwardedHost || request.headers.get('host')?.trim();
+  const forwardedProtocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const protocol = forwardedProtocol || request.nextUrl.protocol.replace(':', '');
+  if (host && (protocol === 'http' || protocol === 'https') && !/[\s,]/.test(host)) {
+    const forwardedOrigin = toOrigin(`${protocol}://${host}`);
+    if (forwardedOrigin) origins.add(forwardedOrigin);
+  }
 
   return origins;
 }
