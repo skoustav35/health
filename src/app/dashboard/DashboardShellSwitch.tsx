@@ -6,11 +6,13 @@ import { OnboardingWizard } from '@/components/auth/onboarding-wizard';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { MobileDashboardShell } from '@/components/mobile/shell/MobileDashboardShell';
 import { MobilePage } from '@/components/mobile/MobilePage';
+import { CreditSync } from '@/components/billing/credit-sync';
 
 export function DashboardShellSwitch({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   return (
     <AuthGuard>
+      <CreditSync />
       <Suspense
         fallback={
           <div className="flex h-screen items-center justify-center bg-[#0a0e1a]">

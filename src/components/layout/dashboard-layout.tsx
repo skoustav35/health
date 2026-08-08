@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/auth-store';
-import { useCreditStore } from '@/store/credit-store';
 import { useChatUIStore } from '@/store/chat-ui-store';
 import { CreditCapsule } from './credit-capsule';
 import { ProfileCard } from './profile-card';
@@ -29,7 +28,6 @@ const tabs: { id: TabId; path: string; label: string; icon: string; premium?: bo
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { user, dbUser } = useAuthStore();
-  const { subscribe } = useCreditStore();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -75,17 +73,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    if (user?.uid) {
-      const unsubscribe = subscribe(user.uid);
-      return unsubscribe;
-    } else if (user === null) {
+    if (user === null) {
       const timer = setTimeout(() => setShowAuthPrompt(true), 60000);
       return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => setShowAuthPrompt(false), 0);
-      return () => clearTimeout(timer);
     }
-  }, [user, subscribe]);
+
+    const timer = setTimeout(() => setShowAuthPrompt(false), 0);
+    return () => clearTimeout(timer);
+  }, [user]);
 
   // Focus mode is chat-only and never survives a route change.
   useEffect(() => {

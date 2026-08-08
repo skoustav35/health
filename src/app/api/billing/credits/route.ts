@@ -4,6 +4,9 @@ import { getCreditBalance, initializeStarterCredits } from '@/lib/credits';
 import { rateLimitByUser, validateOrigin } from '@/lib/api-utils';
 import { withSecurityHeaders } from '@/lib/security-headers';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(request: NextRequest) {
   try {
     if (!validateOrigin(request)) {
@@ -37,7 +40,10 @@ export async function GET(request: NextRequest) {
       credits = result.balance;
     }
 
-    return withSecurityHeaders(NextResponse.json({ success: true, credits }));
+    return withSecurityHeaders(NextResponse.json(
+      { success: true, credits },
+      { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } },
+    ));
   } catch (error) {
     console.error('Credits API error:', error);
     return withSecurityHeaders(NextResponse.json({ error: 'InternalError' }, { status: 500 }));

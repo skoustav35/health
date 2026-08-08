@@ -28,6 +28,16 @@ interface MockTransaction {
   update: (ref: MockDocRef, data: Record<string, unknown>) => MockTransaction;
 }
 
+function getDatabaseUrl(projectIdOverride?: unknown): string | undefined {
+  const configuredUrl = process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL?.trim();
+  if (configuredUrl) return configuredUrl;
+
+  const projectId = typeof projectIdOverride === 'string' && projectIdOverride.trim()
+    ? projectIdOverride.trim()
+    : process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
+  return projectId ? `https://${projectId}-default-rtdb.firebaseio.com` : undefined;
+}
+
 function getAdminApp(): App {
   if (getApps().length > 0) return getApps()[0];
 
@@ -52,7 +62,7 @@ function getAdminApp(): App {
     const credential = cert(serviceAccount);
     return initializeApp({
       credential,
-      databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
+      databaseURL: getDatabaseUrl(serviceAccount.project_id),
     });
   } catch {
     throw new Error('Failed to initialize Firebase Admin with cert. Invalid private key or service account format.');
