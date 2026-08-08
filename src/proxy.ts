@@ -3,10 +3,14 @@ import type { NextRequest } from 'next/server';
 
 const PAGE_CSP = [
   "default-src 'self'",
-  // @react-pdf/renderer relies on a small WebAssembly module for PDF layout.
-  // Allow only WASM compilation instead of broad 'unsafe-eval' so PDF downloads
-  // keep working under CSP without opening general string-based script execution.
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
+  // Several runtime dependencies (@react-pdf/renderer + pdf.js internals, @react-three/fiber,
+  // framer-motion layout/animation paths, and some Zustand/React dev/prod patterns) rely on
+  // string evaluation via new Function / eval for performance, WASM interop, or dynamic code paths.
+  // We include 'unsafe-eval' to allow user-editing flows, forms, PDF generation, and 3D scenes
+  // to load and function. 'wasm-unsafe-eval' is kept for PDF WASM. This is a deliberate trade-off;
+  // the app already uses 'unsafe-inline' for styles/scripts. Do not remove without replacing the
+  // offending libraries or moving PDF/3D rendering to a sandboxed worker/iframe.
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://js.stripe.com https://checkout.razorpay.com https://apis.google.com https://cdn.razorpay.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "connect-src 'self' data: blob: ws: wss: https://*.googleapis.com https://apis.google.com https://*.firebaseio.com https://api.stripe.com wss://*.firebaseio.com https://raw.githack.com https://raw.githubusercontent.com https://www.googletagmanager.com https://analytics.google.com https://www.google-analytics.com https://www.google.com https://opencode.ai https://api.fda.gov https://clinicaltrials.gov https://lumberjack.razorpay.com",
   "img-src 'self' data: blob: https://*.googleapis.com https://www.googletagmanager.com",
